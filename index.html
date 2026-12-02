@@ -1,117 +1,215 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c45">
-<title>DeniBook Kenya V2</title>
-<style>
-:root{--navy:#102c45;--blue:#1976d2;--bg:#f3f6fa;--muted:#65758b;--line:#e2e8f0;--green:#13845b;--red:#c43d4b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:#172638}
-header{background:var(--navy);color:white;padding:19px 16px}header .top{font-weight:800;font-size:21px}header p{margin:5px 0 0;color:#c6d7e7;font-size:13px}
-main{max-width:760px;margin:auto;padding:14px 14px 100px}.notice{background:#fff8e7;border:1px solid #f1dca6;color:#745616;padding:11px 12px;border-radius:12px;font-size:12px;margin-bottom:13px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:4px}
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}nav button{border:1px solid var(--line);background:white;border-radius:10px;padding:11px 4px;color:#30445b;font-weight:650;font-size:12px}nav button.active{background:var(--navy);color:white}
-h2{font-size:17px;margin:4px 0 12px}.panel{margin-top:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted);font-size:12px}
-button.primary{background:var(--blue);color:white;border:0;border-radius:10px;padding:11px 14px;font-weight:700}
-button.secondary{background:#edf3f9;color:#24435f;border:1px solid #dce6f0;border-radius:9px;padding:8px 10px;font-weight:650}
-input,select{width:100%;padding:11px;border:1px solid #cfd9e4;border-radius:9px;font:inherit;background:white;margin:5px 0 11px}
-label{font-size:12px;color:#506176;font-weight:650}form{margin-top:12px}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.empty{color:var(--muted);font-size:13px;padding:12px 0}
-.hidden{display:none!important}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.pill{font-size:11px;background:#eaf5ef;color:var(--green);border-radius:30px;padding:4px 8px}.warning{background:#fff0f1;color:#a52d3a;border-radius:8px;padding:8px;margin-top:7px;font-size:12px}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
-</style></head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeniBook Kenya · Cloud Business Manager</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --navy: #0f294a;
+      --blue: #1d5fd6;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+    header { background: var(--navy); color: #fff; padding: 16px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+    .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 600px; margin: 0 auto; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 1.25rem; font-weight: 700; }
+    .badge { background: #16a34a; color: #fff; font-size: 0.65rem; padding: 3px 7px; border-radius: 6px; letter-spacing: 0.5px; }
+    .sub { font-size: 0.82rem; color: #cbd5e1; max-width: 600px; margin: 4px auto 0; }
+    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .card h2 { font-size: 1.05rem; margin-bottom: 12px; color: var(--navy); display: flex; justify-content: space-between; align-items: center; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: var(--card); border-radius: 12px; padding: 14px; border: 1px solid var(--border); }
+    .stat-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--navy); }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 5px; color: #334155; }
+    input, select { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; background: #fff; }
+    input:focus, select:focus { outline: none; border-color: var(--blue); }
+    button { background: var(--blue); color: #fff; border: none; padding: 12px 16px; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; width: 100%; margin-top: 12px; }
+    button:active { opacity: 0.9; }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    button.small { padding: 7px 11px; font-size: 0.82rem; width: auto; margin-top: 0; }
+    button.danger { background: var(--red-bg); color: var(--red); }
+    button.success { background: var(--green); color: #fff; }
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .quick-grid button { margin-top: 0; background: #f8fafc; color: var(--navy); border: 1px solid #cbd5e1; font-size: 0.88rem; }
+    .quick-grid button.primary-q { background: var(--blue); color: #fff; border: none; }
+    .list-item { padding: 12px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .list-item:last-child { border-bottom: none; }
+    .item-title { font-weight: 700; font-size: 0.95rem; }
+    .item-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; }
+    .pill-red { background: var(--red-bg); color: var(--red); }
+    .pill-green { background: var(--green-bg); color: var(--green); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber); }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 30; }
+    .nav button { background: none; color: var(--muted); margin: 0; padding: 6px 4px; font-size: 0.78rem; border-radius: 8px; flex: 1; }
+    .nav button.active { background: var(--navy); color: #fff; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .auth-box { max-width: 420px; margin: 30px auto; }
+    .msg { padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; margin-top: 10px; display: none; }
+    .msg.error { display: block; background: var(--red-bg); color: var(--red); }
+    .msg.ok { display: block; background: var(--green-bg); color: var(--green); }
+  </style>
+</head>
 <body>
-<header><div class="top">📘 DeniBook <span style="font-size:11px;background:#24506f;padding:4px 8px;border-radius:20px">KENYA · V2</span></div><p id="tagline">Simple records for every small business</p></header>
-<main>
-<div class="notice"><b>Prototype mode:</b> Records are stored in this browser on this phone only. Use fictional test details for now and download backups. This is not yet a secure multi-user service or an official accounting system.</div>
-<section id="dashboard">
- <div class="stats">
-  <div class="stat"><small>Outstanding debts</small><strong id="totalDebt">KSh 0</strong></div>
-  <div class="stat"><small>Stock value</small><strong id="stockValue">KSh 0</strong></div>
-  <div class="stat"><small>Sales recorded</small><strong id="salesTotal">KSh 0</strong></div>
-  <div class="stat"><small>Customers</small><strong id="customerCount">0</strong></div>
- </div>
- <div class="panel"><h2>Low-stock alerts</h2><div id="lowStock" class="empty">No low-stock items.</div></div>
- <div class="panel"><h2>Quick actions</h2><div class="actions"><button class="primary" onclick="showTab('debts')">＋ Add debt</button><button class="secondary" onclick="showTab('stock')">＋ Add stock</button><button class="secondary" onclick="showTab('sales')">＋ Record sale</button><button class="secondary" onclick="showTab('expenses')">＋ Add expense</button></div></div>
- <div class="panel"><h2>Recent activity</h2><div id="recent" class="empty">No activity yet.</div></div>
-</section>
-<section id="profile" class="hidden">
- <div class="panel"><h2>Business profile</h2><form id="profileForm">
- <label>Business name</label><input id="businessName" maxlength="80" placeholder="e.g. Amina General Shop">
- <label>Business category</label><select id="businessType"><option>General shop / kiosk</option><option>Supermarket</option><option>Wholesale / distribution</option><option>Clothing / shoes</option><option>Hardware / building supplies</option><option>Salon / barbershop</option><option>Restaurant / hotel</option><option>Electronics</option><option>Pharmacy</option><option>Agriculture / farm supplies</option><option>Professional services</option><option>Other</option></select>
- <label>Town / area (optional)</label><input id="businessArea" maxlength="80" placeholder="e.g. Njabini">
- <label>Low-stock warning level (units)</label><input id="lowLevel" type="number" min="0" step="1" value="5">
- <button class="primary">Save business profile</button></form><p class="muted">You can choose any category. The core tools are designed to work for different kinds of businesses.</p></div>
-</section>
-<section id="customers" class="hidden"><div class="panel"><h2>Customers</h2><form id="customerForm"><label>Customer name</label><input id="cname" required maxlength="60" placeholder="e.g. Amina"><label>Phone (optional)</label><input id="cphone" inputmode="tel" maxlength="20" placeholder="07..."><button class="primary">Save customer</button></form><div id="customerList"></div></div></section>
-<section id="debts" class="hidden">
- <div class="panel"><h2>Record a debt</h2><form id="debtForm"><label>Customer</label><select id="debtCustomer" required></select><label>What was supplied?</label><input id="debtNote" required maxlength="80" placeholder="Goods or service description"><label>Amount (KSh)</label><input id="debtAmount" type="number" min="1" step="0.01" required placeholder="500"><button class="primary">Save debt</button></form></div>
- <div class="panel"><h2>Outstanding debts & statements</h2><div id="debtList" class="empty">No debts recorded.</div></div>
-</section>
-<section id="stock" class="hidden">
- <div class="panel"><h2>Add item / service to stock</h2><form id="stockForm"><label>Item name</label><input id="pname" required maxlength="60" placeholder="e.g. Sugar 1kg"><label>Quantity / units available</label><input id="pqty" type="number" min="0" step="1" required placeholder="10"><label>Cost per unit (KSh)</label><input id="pcost" type="number" min="0" step="0.01" required placeholder="150"><button class="primary">Save item</button></form></div>
- <div class="panel"><h2>Stock / items list</h2><div id="stockList" class="empty">No items added.</div></div>
-</section>
-<section id="sales" class="hidden">
- <div class="panel"><h2>Record a sale</h2><form id="saleForm"><label>Product / item</label><select id="saleProduct" required></select><label>Quantity sold</label><input id="saleQty" type="number" min="1" step="1" required placeholder="1"><label>Selling price per unit (KSh)</label><input id="salePrice" type="number" min="0.01" step="0.01" required placeholder="180"><button class="primary">Record sale</button></form></div>
- <div class="panel"><h2>Sales history</h2><div id="saleList" class="empty">No sales recorded.</div></div>
-</section>
-<section id="expenses" class="hidden"><div class="panel"><h2>Record a business expense</h2><form id="expenseForm"><label>Expense description</label><input id="expenseNote" required maxlength="80" placeholder="e.g. Electricity, rent, transport"><label>Amount (KSh)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required placeholder="300"><button class="primary">Save expense</button></form></div><div class="panel"><h2>Expense history</h2><div id="expenseList" class="empty">No expenses recorded.</div></div></section>
-<section id="reports" class="hidden"><div class="panel"><h2>Business reports</h2><label>Report period</label><select id="reportPeriod" onchange="renderReports()"><option value="day">Today</option><option value="week">Last 7 days</option><option value="month">This month</option><option value="all">All recorded time</option></select><div id="reportContent"></div><p class="muted">Estimated figures from entries in DeniBook. They are not audited accounts or tax calculations.</p></div></section>
-<section id="backup" class="hidden"><div class="panel"><h2>Backup your records</h2><p class="muted">Download a copy of your records regularly. Keep the file private.</p><button class="primary" onclick="exportData()">Download backup</button><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h2>Restore backup</h2><label>Select a DeniBook backup file</label><input type="file" id="restoreFile" accept=".json,application/json"><button class="secondary" onclick="restoreData()">Restore selected backup</button><p class="muted">Restoring replaces the records currently stored in this browser.</p></div></section>
-<nav>
- <button class="active" data-tab="dashboard" onclick="showTab('dashboard')">Home</button>
- <button data-tab="profile" onclick="showTab('profile')">Business</button>
- <button data-tab="customers" onclick="showTab('customers')">Customers</button>
- <button data-tab="debts" onclick="showTab('debts')">Debts</button>
- <button data-tab="stock" onclick="showTab('stock')">Stock</button>
- <button data-tab="sales" onclick="showTab('sales')">Sales</button>
- <button data-tab="expenses" onclick="showTab('expenses')">Expenses</button>
- <button data-tab="reports" onclick="showTab('reports')">Reports</button>
- <button data-tab="backup" onclick="showTab('backup')">Backup</button>
-</nav><footer>DeniBook Kenya V2 · Early prototype · Local browser storage</footer>
-</main>
-<script>
-const KEY='denibook_v1';
-function blank(){return {customers:[],debts:[],products:[],sales:[],expenses:[],profile:{name:'',type:'General shop / kiosk',area:'',lowLevel:5}}}
-function load(){try{let x=JSON.parse(localStorage.getItem(KEY))||blank();x.customers ||= [];x.debts ||= [];x.products ||= [];x.sales ||= [];x.expenses ||= [];x.profile ||= blank().profile;return x}catch(e){return blank()}}
-let db=load();
-function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
-function money(n){return 'KSh '+Number(n||0).toLocaleString('en-KE',{maximumFractionDigits:2})}
-function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showTab(tab){document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));document.getElementById(tab).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));render();window.scrollTo(0,0)}
-function customerName(cid){return db.customers.find(c=>c.id===cid)?.name||'Unknown customer'}
-function remaining(d){return Math.max(0,d.amount-d.paid)}
-function inPeriod(ts,period){let d=new Date(ts),now=new Date();if(period==='all')return true;if(period==='day')return d.toDateString()===now.toDateString();if(period==='week')return ts>=Date.now()-7*86400000;if(period==='month')return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();return true}
-function renderReports(){let period=document.getElementById('reportPeriod').value;let sales=db.sales.filter(s=>inPeriod(s.date,period));let expenses=db.expenses.filter(x=>inPeriod(x.date,period));let revenue=sales.reduce((a,s)=>a+s.total,0);let cogs=sales.reduce((a,s)=>a+(s.costAtSale??(db.products.find(p=>p.id===s.pid)?.cost||0))*s.qty,0);let exp=expenses.reduce((a,x)=>a+x.amount,0);let gross=revenue-cogs,net=gross-exp;document.getElementById('reportContent').innerHTML=`<div class="item"><div class="row"><span>Sales revenue</span><b>${money(revenue)}</b></div></div><div class="item"><div class="row"><span>Estimated cost of goods sold</span><b>${money(cogs)}</b></div></div><div class="item"><div class="row"><span>Estimated gross profit</span><b>${money(gross)}</b></div></div><div class="item"><div class="row"><span>Recorded expenses</span><b>${money(exp)}</b></div></div><div class="item"><div class="row"><b>Estimated net profit</b><b style="color:${net>=0?'#13845b':'#c43d4b'}">${money(net)}</b></div></div><div class="muted">${sales.length} sales · ${expenses.length} expenses in this period</div>`}
-function statement(cid){let c=db.customers.find(x=>x.id===cid);if(!c)return;let rows=db.debts.filter(d=>d.cid===cid);let due=rows.reduce((a,d)=>a+remaining(d),0);let lines=rows.map(d=>`${new Date(d.date).toLocaleDateString()} — ${d.note}: ${money(d.amount)}; paid ${money(d.paid)}; balance ${money(remaining(d))}`);let msg=`DeniBook statement for ${c.name}\n${lines.join('\n')}\nTOTAL OUTSTANDING: ${money(due)}`;if(navigator.share){navigator.share({title:'DeniBook customer statement',text:msg}).catch(()=>alert(msg))}else alert(msg)}
-function render(){
- document.getElementById('tagline').textContent=(db.profile.name?db.profile.name+' · ':'')+'Simple records for every small business';
- document.getElementById('totalDebt').textContent=money(db.debts.reduce((s,d)=>s+remaining(d),0));
- document.getElementById('stockValue').textContent=money(db.products.reduce((s,p)=>s+p.qty*p.cost,0));
- document.getElementById('salesTotal').textContent=money(db.sales.reduce((s,x)=>s+x.total,0));
- document.getElementById('customerCount').textContent=db.customers.length;
- document.getElementById('businessName').value=db.profile.name||'';document.getElementById('businessType').value=db.profile.type||'General shop / kiosk';document.getElementById('businessArea').value=db.profile.area||'';document.getElementById('lowLevel').value=db.profile.lowLevel??5;
- document.getElementById('customerList').innerHTML=db.customers.length?db.customers.map(c=>`<div class="item"><div class="row"><b>${safe(c.name)}</b><span class="muted">${safe(c.phone||'No phone')}</span></div><div class="muted">Outstanding: ${money(db.debts.filter(d=>d.cid===c.id).reduce((s,d)=>s+remaining(d),0))}</div><div class="actions"><button class="secondary" onclick="statement('${c.id}')">Customer statement</button></div></div>`).join(''):'<div class="empty">No customers yet.</div>';
- document.getElementById('debtCustomer').innerHTML='<option value="">Choose customer</option>'+db.customers.map(c=>`<option value="${c.id}">${safe(c.name)}</option>`).join('');
- document.getElementById('debtList').innerHTML=db.debts.length?db.debts.slice().reverse().map(d=>`<div class="item"><div class="row"><b>${safe(customerName(d.cid))}</b><b>${money(remaining(d))} left</b></div><div class="muted">${safe(d.note)} · Original ${money(d.amount)} · Paid ${money(d.paid)}</div>${remaining(d)>0?`<div class="actions"><button class="secondary" onclick="repay('${d.id}')">Record repayment</button><button class="secondary" onclick="statement('${d.cid}')">Statement</button></div>`:'<span class="pill">Paid in full</span>'}</div>`).join(''):'<div class="empty">No debts recorded.</div>';
- document.getElementById('stockList').innerHTML=db.products.length?db.products.map(p=>`<div class="item"><div class="row"><b>${safe(p.name)}</b><b>${p.qty} units</b></div><div class="muted">Cost ${money(p.cost)} · Stock value ${money(p.qty*p.cost)}</div>${p.qty<=Number(db.profile.lowLevel??5)?'<div class="warning">Low stock — consider restocking</div>':''}<div class="actions"><button class="secondary" onclick="changeQty('${p.id}')">Adjust quantity</button></div></div>`).join(''):'<div class="empty">No items added.</div>';
- let lows=db.products.filter(p=>p.qty<=Number(db.profile.lowLevel??5));document.getElementById('lowStock').innerHTML=lows.length?lows.map(p=>`<div class="warning">${safe(p.name)}: only ${p.qty} left</div>`).join(''):'<div class="empty">No low-stock items.</div>';
- document.getElementById('saleProduct').innerHTML='<option value="">Choose product</option>'+db.products.map(p=>`<option value="${p.id}">${safe(p.name)} (${p.qty} available)</option>`).join('');
- document.getElementById('saleList').innerHTML=db.sales.length?db.sales.slice().reverse().map(s=>`<div class="item"><div class="row"><b>${safe(s.name)}</b><b>${money(s.total)}</b></div><div class="muted">${s.qty} × ${money(s.price)} · ${new Date(s.date).toLocaleString()}</div></div>`).join(''):'<div class="empty">No sales recorded.</div>';
- document.getElementById('expenseList').innerHTML=db.expenses.length?db.expenses.slice().reverse().map(x=>`<div class="item"><div class="row"><b>${safe(x.note)}</b><b>${money(x.amount)}</b></div><div class="muted">${new Date(x.date).toLocaleString()}</div></div>`).join(''):'<div class="empty">No expenses recorded.</div>';
- let events=[...db.sales.map(s=>({date:s.date,text:`Sale: ${s.name} · ${money(s.total)}`})),...db.debts.map(d=>({date:d.date,text:`Debt: ${customerName(d.cid)} · ${money(d.amount)}`})),...db.expenses.map(x=>({date:x.date,text:`Expense: ${x.note} · ${money(x.amount)}`}))].sort((a,b)=>b.date-a.date).slice(0,5);
- document.getElementById('recent').innerHTML=events.length?events.map(e=>`<div class="item">${safe(e.text)}<div class="muted">${new Date(e.date).toLocaleString()}</div></div>`).join(''):'No activity yet.';
- renderReports();
-}
-document.getElementById('profileForm').addEventListener('submit',e=>{e.preventDefault();db.profile={name:businessName.value.trim(),type:businessType.value,area:businessArea.value.trim(),lowLevel:Number(lowLevel.value)};save();alert('Business profile saved.')});
-document.getElementById('customerForm').addEventListener('submit',e=>{e.preventDefault();db.customers.push({id:id(),name:cname.value.trim(),phone:cphone.value.trim()});e.target.reset();save();alert('Customer saved.')});
-document.getElementById('debtForm').addEventListener('submit',e=>{e.preventDefault();if(!debtCustomer.value){alert('Choose a customer first.');return}db.debts.push({id:id(),cid:debtCustomer.value,note:debtNote.value.trim(),amount:Number(debtAmount.value),paid:0,date:Date.now()});e.target.reset();save();alert('Debt recorded.')});
-function repay(did){let d=db.debts.find(x=>x.id===did);if(!d)return;let v=prompt('Amount received (KSh). Remaining: '+money(remaining(d)));if(v===null)return;let n=Number(v);if(!Number.isFinite(n)||n<=0||n>remaining(d)){alert('Enter a valid amount not above the remaining debt.');return}d.paid+=n;save()}
-document.getElementById('stockForm').addEventListener('submit',e=>{e.preventDefault();db.products.push({id:id(),name:pname.value.trim(),qty:Number(pqty.value),cost:Number(pcost.value)});e.target.reset();save();alert('Item saved.')});
-function changeQty(pid){let p=db.products.find(x=>x.id===pid);if(!p)return;let v=prompt('Enter new total quantity for '+p.name,p.qty);if(v===null)return;let n=Number(v);if(!Number.isInteger(n)||n<0){alert('Enter a whole number zero or above.');return}p.qty=n;save()}
-document.getElementById('saleForm').addEventListener('submit',e=>{e.preventDefault();let p=db.products.find(x=>x.id===saleProduct.value),q=Number(saleQty.value),price=Number(salePrice.value);if(!p){alert('Choose an item.');return}if(q<1||q>p.qty){alert('Quantity must be available in stock.');return}if(price<=0){alert('Enter a valid selling price.');return}p.qty-=q;db.sales.push({id:id(),pid:p.id,name:p.name,qty:q,price,costAtSale:p.cost,total:q*price,date:Date.now()});e.target.reset();save();alert('Sale recorded and stock updated.')});
-document.getElementById('expenseForm').addEventListener('submit',e=>{e.preventDefault();db.expenses.push({id:id(),note:expenseNote.value.trim(),amount:Number(expenseAmount.value),date:Date.now()});e.target.reset();save();alert('Expense saved.')});
-function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='denibook-v2-backup.json';a.click();URL.revokeObjectURL(u)}
-function restoreData(){let f=document.getElementById('restoreFile').files[0];if(!f){alert('Choose a backup file first.');return}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.customers||!x.debts||!x.products||!x.sales)throw Error();if(!confirm('Replace current records with this backup?'))return;db={...blank(),...x,expenses:x.expenses||[],profile:{...blank().profile,...(x.profile||{})}};save();alert('Backup restored.')}catch(e){alert('That file is not a valid DeniBook backup.')}};r.readAsText(f)}
-render();
-</script></body></html>
+
+<header>
+  <div class="header-top">
+    <div class="brand">📘 DeniBook <span class="badge">KENYA · CLOUD</span></div>
+    <button id="logoutBtn" class="small secondary" style="display:none;" onclick="signOut()">Log out</button>
+  </div>
+  <div class="sub" id="headerSub">Cloud business records synced safely across your devices</div>
+</header>
+
+<!-- AUTH VIEW -->
+<div id="authView" class="container auth-box">
+  <div class="card">
+    <h2 id="authTitle">Shopkeeper Log In</h2>
+    <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Sign in to access your business debts, stock, and sales from anywhere.</p>
+    <label>Email Address</label>
+    <input type="email" id="authEmail" placeholder="e.g. shop@example.com" />
+    <label>Password</label>
+    <input type="password" id="authPass" placeholder="At least 6 characters" />
+    <button id="authSubmitBtn" onclick="handleAuth()">Log In</button>
+    <button class="secondary" id="authToggleBtn" onclick="toggleAuthMode()">New here? Create a free account</button>
+    <div id="authMsg" class="msg"></div>
+  </div>
+</div>
+
+<!-- MAIN APP VIEW -->
+<div id="appView" class="container" style="display:none;">
+
+  <!-- HOME -->
+  <div id="sec-home" class="section active">
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-label">Outstanding debts</div>
+        <div class="stat-val" id="kpiDebts">KSh 0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Stock value</div>
+        <div class="stat-val" id="kpiStock">KSh 0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Total sales</div>
+        <div class="stat-val" id="kpiSales">KSh 0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Net profit (after expenses)</div>
+        <div class="stat-val" id="kpiProfit">KSh 0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Low-stock alerts</h2>
+      <div id="lowStockList" class="item-sub">Checking stock levels...</div>
+    </div>
+
+    <div class="card">
+      <h2>Quick actions</h2>
+      <div class="quick-grid">
+        <button class="primary-q" onclick="switchTab('debts')">+ Add debt</button>
+        <button onclick="switchTab('stock')">+ Add stock</button>
+        <button onclick="switchTab('sales')">+ Record sale</button>
+        <button onclick="switchTab('expenses')">+ Add expense</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recent unpaid debts</h2>
+      <div id="homeDebtList" class="item-sub">Loading...</div>
+    </div>
+  </div>
+
+  <!-- CUSTOMERS -->
+  <div id="sec-customers" class="section">
+    <div class="card">
+      <h2>Add Customer</h2>
+      <label>Customer name</label>
+      <input type="text" id="custName" placeholder="e.g. Janet Njuguna" />
+      <label>Phone number (optional)</label>
+      <input type="tel" id="custPhone" placeholder="e.g. 0712345678" />
+      <button onclick="addCustomer()">Save customer</button>
+    </div>
+    <div class="card">
+      <h2>Customer Directory (<span id="custCount">0</span>)</h2>
+      <div id="customerList"></div>
+    </div>
+  </div>
+
+  <!-- DEBTS -->
+  <div id="sec-debts" class="section">
+    <div class="card">
+      <h2>Record a Debt</h2>
+      <label>Select Customer</label>
+      <select id="debtCustSelect"></select>
+      <label>What did they take?</label>
+      <input type="text" id="debtItem" placeholder="e.g. 2kg Sugar, Cooking Oil" />
+      <label>Total Amount (KSh)</label>
+      <input type="number" id="debtAmount" placeholder="e.g. 500" />
+      <button onclick="addDebt()">Save debt</button>
+    </div>
+    <div class="card">
+      <h2>Customer Debts</h2>
+      <div id="debtList"></div>
+    </div>
+  </div>
+
+  <!-- STOCK -->
+  <div id="sec-stock" class="section">
+    <div class="card">
+      <h2>Add Product to Stock</h2>
+      <label>Product name</label>
+      <input type="text" id="prodName" placeholder="e.g. Sugar 1kg" />
+      <label>Quantity in stock</label>
+      <input type="number" id="prodQty" placeholder="e.g. 20" />
+      <label>Buying price per item (KSh)</label>
+      <input type="number" id="prodBuy" placeholder="e.g. 150" />
+      <button onclick="addProduct()">Save product</button>
+    </div>
+    <div class="card">
+      <h2>Stock List</h2>
+      <div id="stockList"></div>
+    </div>
+  </div>
+
+  <!-- SALES -->
+  <div id="sec-sales" class="section">
+    <div class="card">
+      <h2>Record a Sale</h2>
+      <label>Select Product</label>
+      <select id="saleProdSelect"></select>
+      <label>Quantity sold</label>
+      <input type="number" id="saleQty" placeholder="e.g. 2" />
+      <label>Selling price per item (KSh)</label>
+      <input type="number" id="salePrice" placeholder="e.g. 180" />
+      <button onclick="recordSale()">Record sale</button>
+    </div>
+    <div class="card">
+      <h2>Sales History</h2>
+      <div id="salesList"></div>
+    </div>
+  </div>
+
+  <!-- EXPENSES -->
+  <div id="sec-expenses" class="section">
+    <div class="card">
+      <h2>Record Business Expense</h2>
+      <label>Expense description</label>
+      <input type="text" id="expDesc" placeholder="e.g. Shop rent, Transport, Tokens" />
+      <label>Amount (KSh)</label>
