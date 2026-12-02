@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DeniBook Kenya · Cloud Business Manager</title>
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://unpkg.com"></script>
   <style>
     :root {
       --navy: #0f294a;
@@ -42,7 +42,6 @@
     button:active { opacity: 0.9; }
     button.secondary { background: #e2e8f0; color: var(--text); }
     button.small { padding: 7px 11px; font-size: 0.82rem; width: auto; margin-top: 0; }
-    button.danger { background: var(--red-bg); color: var(--red); }
     button.success { background: var(--green); color: #fff; }
     .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .quick-grid button { margin-top: 0; background: #f8fafc; color: var(--navy); border: 1px solid #cbd5e1; font-size: 0.88rem; }
@@ -71,12 +70,11 @@
 <header>
   <div class="header-top">
     <div class="brand">📘 DeniBook <span class="badge">KENYA · CLOUD</span></div>
-    <button id="logoutBtn" class="small secondary" style="display:none;" onclick="signOut()">Log out</button>
+    <button id="logoutBtn" type="button" class="small secondary" style="display:none;" onclick="signOut()">Log out</button>
   </div>
   <div class="sub" id="headerSub">Cloud business records synced safely across your devices</div>
 </header>
 
-<!-- AUTH VIEW -->
 <div id="authView" class="container auth-box">
   <div class="card">
     <h2 id="authTitle">Shopkeeper Log In</h2>
@@ -85,58 +83,39 @@
     <input type="email" id="authEmail" placeholder="e.g. shop@example.com" />
     <label>Password</label>
     <input type="password" id="authPass" placeholder="At least 6 characters" />
-    <button id="authSubmitBtn" onclick="handleAuth()">Log In</button>
-    <button class="secondary" id="authToggleBtn" onclick="toggleAuthMode()">New here? Create a free account</button>
+    <button type="button" id="authSubmitBtn" onclick="handleAuth()">Log In</button>
+    <button type="button" class="secondary" id="authToggleBtn" onclick="toggleAuthMode()">New here? Create a free account</button>
     <div id="authMsg" class="msg"></div>
   </div>
 </div>
 
-<!-- MAIN APP VIEW -->
 <div id="appView" class="container" style="display:none;">
-
-  <!-- HOME -->
   <div id="sec-home" class="section active">
     <div class="stats">
-      <div class="stat-box">
-        <div class="stat-label">Outstanding debts</div>
-        <div class="stat-val" id="kpiDebts">KSh 0</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Stock value</div>
-        <div class="stat-val" id="kpiStock">KSh 0</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Total sales</div>
-        <div class="stat-val" id="kpiSales">KSh 0</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Net profit (after expenses)</div>
-        <div class="stat-val" id="kpiProfit">KSh 0</div>
-      </div>
+      <div class="stat-box"><div class="stat-label">Outstanding debts</div><div class="stat-val" id="kpiDebts">KSh 0</div></div>
+      <div class="stat-box"><div class="stat-label">Stock value</div><div class="stat-val" id="kpiStock">KSh 0</div></div>
+      <div class="stat-box"><div class="stat-label">Total sales</div><div class="stat-val" id="kpiSales">KSh 0</div></div>
+      <div class="stat-box"><div class="stat-label">Net profit (after expenses)</div><div class="stat-val" id="kpiProfit">KSh 0</div></div>
     </div>
-
     <div class="card">
       <h2>Low-stock alerts</h2>
       <div id="lowStockList" class="item-sub">Checking stock levels...</div>
     </div>
-
     <div class="card">
       <h2>Quick actions</h2>
       <div class="quick-grid">
-        <button class="primary-q" onclick="switchTab('debts')">+ Add debt</button>
-        <button onclick="switchTab('stock')">+ Add stock</button>
-        <button onclick="switchTab('sales')">+ Record sale</button>
-        <button onclick="switchTab('expenses')">+ Add expense</button>
+        <button type="button" class="primary-q" onclick="switchTab('debts')">+ Add debt</button>
+        <button type="button" onclick="switchTab('stock')">+ Add stock</button>
+        <button type="button" onclick="switchTab('sales')">+ Record sale</button>
+        <button type="button" onclick="switchTab('expenses')">+ Add expense</button>
       </div>
     </div>
-
     <div class="card">
       <h2>Recent unpaid debts</h2>
       <div id="homeDebtList" class="item-sub">Loading...</div>
     </div>
   </div>
 
-  <!-- CUSTOMERS -->
   <div id="sec-customers" class="section">
     <div class="card">
       <h2>Add Customer</h2>
@@ -144,7 +123,7 @@
       <input type="text" id="custName" placeholder="e.g. Janet Njuguna" />
       <label>Phone number (optional)</label>
       <input type="tel" id="custPhone" placeholder="e.g. 0712345678" />
-      <button onclick="addCustomer()">Save customer</button>
+      <button type="button" onclick="addCustomer()">Save customer</button>
     </div>
     <div class="card">
       <h2>Customer Directory (<span id="custCount">0</span>)</h2>
@@ -152,7 +131,6 @@
     </div>
   </div>
 
-  <!-- DEBTS -->
   <div id="sec-debts" class="section">
     <div class="card">
       <h2>Record a Debt</h2>
@@ -162,7 +140,7 @@
       <input type="text" id="debtItem" placeholder="e.g. 2kg Sugar, Cooking Oil" />
       <label>Total Amount (KSh)</label>
       <input type="number" id="debtAmount" placeholder="e.g. 500" />
-      <button onclick="addDebt()">Save debt</button>
+      <button type="button" onclick="addDebt()">Save debt</button>
     </div>
     <div class="card">
       <h2>Customer Debts</h2>
@@ -170,7 +148,6 @@
     </div>
   </div>
 
-  <!-- STOCK -->
   <div id="sec-stock" class="section">
     <div class="card">
       <h2>Add Product to Stock</h2>
@@ -180,7 +157,7 @@
       <input type="number" id="prodQty" placeholder="e.g. 20" />
       <label>Buying price per item (KSh)</label>
       <input type="number" id="prodBuy" placeholder="e.g. 150" />
-      <button onclick="addProduct()">Save product</button>
+      <button type="button" onclick="addProduct()">Save product</button>
     </div>
     <div class="card">
       <h2>Stock List</h2>
@@ -188,7 +165,6 @@
     </div>
   </div>
 
-  <!-- SALES -->
   <div id="sec-sales" class="section">
     <div class="card">
       <h2>Record a Sale</h2>
@@ -198,7 +174,7 @@
       <input type="number" id="saleQty" placeholder="e.g. 2" />
       <label>Selling price per item (KSh)</label>
       <input type="number" id="salePrice" placeholder="e.g. 180" />
-      <button onclick="recordSale()">Record sale</button>
+      <button type="button" onclick="recordSale()">Record sale</button>
     </div>
     <div class="card">
       <h2>Sales History</h2>
@@ -206,10 +182,14 @@
     </div>
   </div>
 
-  <!-- EXPENSES -->
   <div id="sec-expenses" class="section">
     <div class="card">
       <h2>Record Business Expense</h2>
       <label>Expense description</label>
       <input type="text" id="expDesc" placeholder="e.g. Shop rent, Transport, Tokens" />
       <label>Amount (KSh)</label>
+      <input type="number" id="expAmount" placeholder="e.g. 1000" />
+      <button type="button" onclick="addExpense()">Save expense</button>
+    </div>
+    <div class="card">
+      <h2>Expense History</h2>
