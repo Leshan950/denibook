@@ -1,1478 +1,1201 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>DeniBook Kenya · Cloud</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --primary: #0d9488;
-      --primary-dark: #0f766e;
-      --primary-light: #ccfbf1;
-      --accent: #f59e0b;
-      --danger: #ef4444;
-      --success: #10b981;
-      --bg: #f0fdfa;
-      --card: #ffffff;
-      --text: #134e4a;
-      --muted: #5eead4;
-      --border: #99f6e4;
-      --shadow: 0 4px 14px rgba(13, 148, 136, 0.12);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
-      padding-bottom: 80px;
-    }
-
-    /* Auth Screen */
-    #auth-screen {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 24px;
-      background: linear-gradient(160deg, #0d9488 0%, #0f766e 100%);
-    }
-
-    .auth-card {
-      background: white;
-      border-radius: 20px;
-      padding: 32px 24px;
-      width: 100%;
-      max-width: 380px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
-    }
-
-    .logo {
-      text-align: center;
-      margin-bottom: 28px;
-    }
-
-    .logo h1 {
-      font-size: 1.75rem;
-      color: var(--primary);
-      font-weight: 800;
-      letter-spacing: -0.5px;
-    }
-
-    .logo p {
-      color: #64748b;
-      font-size: 0.9rem;
-      margin-top: 4px;
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--text);
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      font-size: 1rem;
-      background: #f8fffe;
-      color: var(--text);
-      transition: border-color 0.2s;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 13px 20px;
-      border: none;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      width: 100%;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: white;
-    }
-
-    .btn-primary:hover, .btn-primary:active {
-      background: var(--primary-dark);
-    }
-
-    .btn-secondary {
-      background: var(--primary-light);
-      color: var(--primary-dark);
-    }
-
-    .btn-danger {
-      background: #fee2e2;
-      color: var(--danger);
-    }
-
-    .btn-accent {
-      background: var(--accent);
-      color: white;
-    }
-
-    .btn-sm {
-      padding: 8px 14px;
-      font-size: 0.85rem;
-      width: auto;
-    }
-
-    .auth-toggle {
-      text-align: center;
-      margin-top: 18px;
-      font-size: 0.9rem;
-      color: #64748b;
-    }
-
-    .auth-toggle a {
-      color: var(--primary);
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .error-msg {
-      background: #fee2e2;
-      color: #b91c1c;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      margin-bottom: 16px;
-      display: none;
-    }
-
-    /* App Layout */
-    #app {
-      display: none;
-    }
-
-    header {
-      background: var(--primary);
-      color: white;
-      padding: 16px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    }
-
-    header h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    header .user-email {
-      font-size: 0.75rem;
-      opacity: 0.9;
-      max-width: 140px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .container {
-      padding: 16px;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    /* Tabs */
-    .tab-content {
-      display: none;
-      animation: fadeIn 0.25s ease;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Bottom Nav */
-    nav.bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: white;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
-      z-index: 100;
-      box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
-    }
-
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      background: none;
-      border: none;
-      color: #94a3b8;
-      font-size: 0.7rem;
-      font-weight: 500;
-      padding: 6px 8px;
-      cursor: pointer;
-      min-width: 56px;
-    }
-
-    .nav-item.active {
-      color: var(--primary);
-    }
-
-    .nav-item svg {
-      width: 22px;
-      height: 22px;
-    }
-
-    /* Cards & KPIs */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .kpi-card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-    }
-
-    .kpi-card .label {
-      font-size: 0.75rem;
-      color: #64748b;
-      font-weight: 500;
-      margin-bottom: 4px;
-    }
-
-    .kpi-card .value {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .kpi-card.danger .value { color: var(--danger); }
-    .kpi-card.success .value { color: var(--success); }
-    .kpi-card.accent .value { color: var(--accent); }
-
-    .section {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-    }
-
-    .section-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .alert-item {
-      background: #fef3c7;
-      border-left: 4px solid var(--accent);
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      font-size: 0.9rem;
-    }
-
-    .quick-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .quick-btn {
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      border: none;
-      border-radius: 12px;
-      padding: 14px 10px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    /* Lists */
-    .list-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    .list-item:last-child {
-      border-bottom: none;
-    }
-
-    .list-item .info {
-      flex: 1;
-    }
-
-    .list-item .name {
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-
-    .list-item .meta {
-      font-size: 0.8rem;
-      color: #64748b;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 20px;
-      font-size: 0.7rem;
-      font-weight: 600;
-    }
-
-    .badge-unpaid {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .badge-paid {
-      background: #d1fae5;
-      color: #047857;
-    }
-
-    .badge-partial {
-      background: #fef3c7;
-      color: #b45309;
-    }
-
-    /* Forms in tabs */
-    .form-row {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .form-row > * {
-      flex: 1;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 30px 16px;
-      color: #94a3b8;
-      font-size: 0.95rem;
-    }
-
-    .loading {
-      text-align: center;
-      padding: 40px;
-      color: var(--primary);
-    }
-
-    /* Modal */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.5);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 200;
-      padding: 0;
-    }
-
-    .modal-overlay.show {
-      display: flex;
-    }
-
-    .modal {
-      background: white;
-      width: 100%;
-      max-width: 500px;
-      border-radius: 20px 20px 0 0;
-      padding: 24px 20px 32px;
-      max-height: 90vh;
-      overflow-y: auto;
-      animation: slideUp 0.3s ease;
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-    }
-
-    .modal-header h3 {
-      font-size: 1.15rem;
-    }
-
-    .close-btn {
-      background: #f1f5f9;
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 1.2rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .amount {
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .toast {
-      position: fixed;
-      top: 70px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #134e4a;
-      color: white;
-      padding: 12px 20px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      z-index: 300;
-      opacity: 0;
-      transition: opacity 0.3s;
-      pointer-events: none;
-      max-width: 90%;
-      text-align: center;
-    }
-
-    .toast.show {
-      opacity: 1;
-    }
-
-    .debt-actions {
-      display: flex;
-      gap: 6px;
-      margin-top: 6px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>DeniBook Kenya · Cloud</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --bg:#f3f5f9;
+    --card:#ffffff;
+    --primary:#176b52;
+    --primary-dark:#10533f;
+    --text:#172033;
+    --muted:#718096;
+    --border:#e5e9f0;
+    --danger:#dc3545;
+    --success:#15966a;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,Helvetica,sans-serif;
+}
+button,input,select {font:inherit}
+button {cursor:pointer}
+.hidden {display:none!important}
+#authScreen {
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:linear-gradient(145deg,#101827,#176b52);
+}
+.auth-card {
+    background:white;
+    width:100%;
+    max-width:410px;
+    padding:28px;
+    border-radius:18px;
+    box-shadow:0 15px 50px #0003;
+}
+.logo {
+    font-size:27px;
+    font-weight:800;
+    color:var(--primary);
+    margin-bottom:5px;
+}
+.subtitle {color:var(--muted);font-size:13px;margin-bottom:25px}
+.field {margin-bottom:15px}
+label {display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+input,select {
+    width:100%;
+    padding:13px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    outline:none;
+    background:white;
+    color:var(--text);
+}
+input:focus,select:focus {border-color:var(--primary)}
+.btn {
+    border:0;
+    border-radius:9px;
+    padding:12px 16px;
+    background:var(--primary);
+    color:white;
+    font-weight:700;
+}
+.btn:hover {background:var(--primary-dark)}
+.btn:disabled {opacity:.5;cursor:not-allowed}
+.btn-secondary {background:#e9f2ee;color:var(--primary)}
+.btn-danger {background:#feecee;color:var(--danger)}
+.btn-small {padding:8px 11px;font-size:12px}
+.auth-actions {display:flex;gap:10px}
+.auth-actions button {flex:1}
+#authMessage {font-size:13px;margin-top:15px;color:var(--danger)}
+#app {min-height:100vh}
+header {
+    background:#101827;
+    color:white;
+    padding:15px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+.header-logo {font-size:19px;font-weight:800}
+.header-logo span {color:#5bd5a5}
+.user-info {font-size:11px;color:#c5d0dc;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+main {max-width:1150px;margin:auto;padding:20px}
+.welcome {margin-bottom:20px}
+.welcome h2 {margin:0 0 6px;font-size:23px}
+.welcome p {color:var(--muted);margin:0;font-size:13px}
+.kpis {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+    margin-bottom:22px;
+}
+.kpi {
+    background:var(--card);
+    padding:17px;
+    border-radius:13px;
+    border:1px solid var(--border);
+}
+.kpi .label {font-size:12px;color:var(--muted)}
+.kpi .value {font-size:21px;font-weight:800;margin-top:10px;overflow-wrap:anywhere}
+.kpi .symbol {font-size:20px}
+.section {
+    background:white;
+    padding:18px;
+    border-radius:13px;
+    margin-bottom:17px;
+    border:1px solid var(--border);
+}
+.section h3 {margin:0 0 15px;font-size:17px}
+.quick-actions {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+}
+.quick-actions button {padding:14px 8px}
+.tabs {
+    display:flex;
+    gap:5px;
+    overflow-x:auto;
+    padding:10px;
+    background:white;
+    border-bottom:1px solid var(--border);
+    position:sticky;
+    top:56px;
+    z-index:9;
+}
+.tab {
+    white-space:nowrap;
+    padding:10px 14px;
+    border:0;
+    border-radius:8px;
+    background:transparent;
+    color:#637083;
+    font-weight:700;
+    font-size:13px;
+}
+.tab.active {background:#e5f3ec;color:var(--primary)}
+.page {display:none}
+.page.active {display:block}
+.form-grid {
+    display:grid;
+    grid-template-columns:1fr;
+    gap:12px;
+}
+.form-actions {margin-top:14px}
+.list-item {
+    border:1px solid var(--border);
+    padding:13px;
+    border-radius:9px;
+    margin-bottom:9px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+}
+.item-main {min-width:0}
+.item-main strong {display:block;font-size:14px;overflow-wrap:anywhere}
+.item-main small {display:block;color:var(--muted);margin-top:5px;font-size:12px}
+.item-right {text-align:right;flex-shrink:0}
+.item-right strong {font-size:13px}
+.status {
+    display:inline-block;
+    padding:4px 8px;
+    border-radius:20px;
+    font-size:10px;
+    font-weight:800;
+    margin-top:5px;
+}
+.paid {background:#e0f6eb;color:#13794c}
+.unpaid {background:#fff0df;color:#b66b13}
+.low {background:#fff0e8;color:#c15a24}
+.empty {text-align:center;color:var(--muted);padding:25px 10px;font-size:13px}
+.alert {color:#c15a24;font-size:13px}
+.money {color:var(--primary);font-weight:800}
+#toast {
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#172033;
+    color:white;
+    padding:13px 20px;
+    border-radius:10px;
+    font-size:13px;
+    z-index:100;
+    display:none;
+    max-width:90%;
+    text-align:center;
+}
+.loading {opacity:.6;pointer-events:none}
+footer {text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(min-width:650px) {
+    .kpis {grid-template-columns:repeat(4,1fr)}
+    .form-grid {grid-template-columns:repeat(2,1fr)}
+    .quick-actions {grid-template-columns:repeat(4,1fr)}
+    main {padding:28px}
+}
+</style>
 </head>
+
 <body>
-  <!-- Auth Screen -->
-  <div id="auth-screen">
+
+<!-- AUTHENTICATION -->
+
+<div id="authScreen">
     <div class="auth-card">
-      <div class="logo">
-        <h1>DeniBook Kenya</h1>
-        <p>· Cloud · Small Business Manager</p>
-      </div>
-      <div id="auth-error" class="error-msg"></div>
-      <form id="auth-form">
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input type="email" id="email" required placeholder="you@example.com" autocomplete="email" />
-        </div>
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input type="password" id="password" required placeholder="••••••••" minlength="6" autocomplete="current-password" />
-        </div>
-        <button type="submit" class="btn btn-primary" id="auth-submit">Log In</button>
-      </form>
-      <div class="auth-toggle">
-        <span id="auth-toggle-text">Don't have an account?</span>
-        <a href="#" id="auth-toggle-link">Sign Up</a>
-      </div>
+        <div class="logo">📒 DeniBook</div>
+        <div class="subtitle">Kenya · Cloud Business Management</div>
+
+        <form id="authForm">
+            <div class="field">
+                <label>Email address</label>
+                <input type="email" id="authEmail" placeholder="you@example.com" required>
+            </div>
+
+            <div class="field">
+                <label>Password</label>
+                <input type="password" id="authPassword" placeholder="Enter password" minlength="6" required>
+            </div>
+
+            <div class="auth-actions">
+                <button class="btn" type="submit" id="loginBtn">Log In</button>
+                <button class="btn btn-secondary" type="button" id="signupBtn">Sign Up</button>
+            </div>
+        </form>
+
+        <div id="authMessage"></div>
     </div>
-  </div>
+</div>
 
-  <!-- Main App -->
-  <div id="app">
-    <header>
-      <div>
-        <h1>DeniBook Kenya</h1>
-        <div class="user-email" id="user-email"></div>
-      </div>
-      <button class="btn btn-sm btn-secondary" id="logout-btn" style="width:auto;padding:8px 14px;">Log Out</button>
-    </header>
+<!-- MAIN APPLICATION -->
 
-    <div class="container">
-      <!-- HOME / DASHBOARD -->
-      <div id="tab-home" class="tab-content active">
-        <div class="kpi-grid">
-          <div class="kpi-card danger">
-            <div class="label">Outstanding Debts</div>
-            <div class="value" id="kpi-debts">KSh 0</div>
-          </div>
-          <div class="kpi-card">
-            <div class="label">Stock Value</div>
-            <div class="value" id="kpi-stock">KSh 0</div>
-          </div>
-          <div class="kpi-card accent">
-            <div class="label">Total Sales</div>
-            <div class="value" id="kpi-sales">KSh 0</div>
-          </div>
-          <div class="kpi-card success">
-            <div class="label">Net Profit</div>
-            <div class="value" id="kpi-profit">KSh 0</div>
-          </div>
-        </div>
+<div id="app" class="hidden">
 
-        <div class="section">
-          <div class="section-title">⚠️ Low Stock Alerts</div>
-          <div id="low-stock-list">
-            <div class="empty-state">No low stock items</div>
-          </div>
-        </div>
+<header>
+    <div class="header-logo">📒 DeniBook <span>Kenya · Cloud</span></div>
+    <div style="text-align:right">
+        <div class="user-info" id="userEmail"></div>
+        <button class="btn btn-danger btn-small" onclick="logout()">Log Out</button>
+    </div>
+</header>
 
-        <div class="section">
-          <div class="section-title">Quick Actions</div>
-          <div class="quick-actions">
-            <button class="quick-btn" onclick="switchTab('debts')">+ Record Debt</button>
-            <button class="quick-btn" onclick="switchTab('sales')">+ New Sale</button>
-            <button class="quick-btn" onclick="switchTab('customers')">+ Customer</button>
-            <button class="quick-btn" onclick="switchTab('expenses')">+ Expense</button>
-          </div>
-        </div>
-      </div>
+<nav class="tabs">
+    <button class="tab active" data-page="home">🏠 Home</button>
+    <button class="tab" data-page="customers">👥 Customers</button>
+    <button class="tab" data-page="debts">📋 Debts</button>
+    <button class="tab" data-page="stock">📦 Stock</button>
+    <button class="tab" data-page="sales">💰 Sales</button>
+    <button class="tab" data-page="expenses">💸 Expenses</button>
+</nav>
 
-      <!-- CUSTOMERS -->
-      <div id="tab-customers" class="tab-content">
-        <div class="section">
-          <div class="section-title">
-            Customers
-            <button class="btn btn-sm btn-primary" onclick="openModal('customer-modal')">+ Add</button>
-          </div>
-          <div id="customers-list">
-            <div class="loading">Loading...</div>
-          </div>
-        </div>
-      </div>
+<main>
 
-      <!-- DEBTS -->
-      <div id="tab-debts" class="tab-content">
-        <div class="section">
-          <div class="section-title">
-            Debts / Deni
-            <button class="btn btn-sm btn-primary" onclick="openModal('debt-modal')">+ Add Debt</button>
-          </div>
-          <div id="debts-list">
-            <div class="loading">Loading...</div>
-          </div>
-        </div>
-      </div>
+<!-- HOME -->
 
-      <!-- STOCK -->
-      <div id="tab-stock" class="tab-content">
-        <div class="section">
-          <div class="section-title">
-            Stock / Bidhaa
-            <button class="btn btn-sm btn-primary" onclick="openModal('product-modal')">+ Add Product</button>
-          </div>
-          <div id="products-list">
-            <div class="loading">Loading...</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SALES -->
-      <div id="tab-sales" class="tab-content">
-        <div class="section">
-          <div class="section-title">
-            Sales / Mauzo
-            <button class="btn btn-sm btn-primary" onclick="openModal('sale-modal')">+ New Sale</button>
-          </div>
-          <div id="sales-list">
-            <div class="loading">Loading...</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- EXPENSES -->
-      <div id="tab-expenses" class="tab-content">
-        <div class="section">
-          <div class="section-title">
-            Expenses / Matumizi
-            <button class="btn btn-sm btn-primary" onclick="openModal('expense-modal')">+ Add Expense</button>
-          </div>
-          <div id="expenses-list">
-            <div class="loading">Loading...</div>
-          </div>
-        </div>
-      </div>
+<section class="page active" id="home">
+    <div class="welcome">
+        <h2>Business Dashboard 👋</h2>
+        <p>Manage your Kenyan business from one place.</p>
     </div>
 
-    <!-- Bottom Navigation -->
-    <nav class="bottom-nav">
-      <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
-        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
-        Home
-      </button>
-      <button class="nav-item" data-tab="customers" onclick="switchTab('customers')">
-        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-        Customers
-      </button>
-      <button class="nav-item" data-tab="debts" onclick="switchTab('debts')">
-        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        Debts
-      </button>
-      <button class="nav-item" data-tab="stock" onclick="switchTab('stock')">
-        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-        Stock
-      </button>
-      <button class="nav-item" data-tab="sales" onclick="switchTab('sales')">
-        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-        Sales
-      </button>
-      <button class="nav-item" data-tab="expenses" onclick="switchTab('expenses')">
-        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
-        Expenses
-      </button>
-    </nav>
-  </div>
-
-  <!-- MODALS -->
-  <!-- Customer Modal -->
-  <div class="modal-overlay" id="customer-modal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Add Customer</h3>
-        <button class="close-btn" onclick="closeModal('customer-modal')">×</button>
-      </div>
-      <form id="customer-form">
-        <div class="form-group">
-          <label>Name</label>
-          <input type="text" id="customer-name" required placeholder="Customer name" />
+    <div class="kpis">
+        <div class="kpi">
+            <div class="label">📋 Outstanding Debts</div>
+            <div class="value" id="kpiDebts">KSh 0</div>
         </div>
-        <div class="form-group">
-          <label>Phone</label>
-          <input type="tel" id="customer-phone" placeholder="07XX XXX XXX" />
+        <div class="kpi">
+            <div class="label">📦 Stock Value</div>
+            <div class="value" id="kpiStock">KSh 0</div>
         </div>
-        <button type="submit" class="btn btn-primary">Save Customer</button>
-      </form>
+        <div class="kpi">
+            <div class="label">💰 Total Sales</div>
+            <div class="value" id="kpiSales">KSh 0</div>
+        </div>
+        <div class="kpi">
+            <div class="label">📈 Net Profit</div>
+            <div class="value" id="kpiProfit">KSh 0</div>
+        </div>
     </div>
-  </div>
 
-  <!-- Debt Modal -->
-  <div class="modal-overlay" id="debt-modal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Record Debt</h3>
-        <button class="close-btn" onclick="closeModal('debt-modal')">×</button>
-      </div>
-      <form id="debt-form">
-        <div class="form-group">
-          <label>Customer</label>
-          <select id="debt-customer" required>
-            <option value="">Select customer...</option>
-          </select>
+    <div class="section">
+        <h3>⚡ Quick Actions</h3>
+        <div class="quick-actions">
+            <button class="btn" onclick="showPage('customers')">+ Customer</button>
+            <button class="btn" onclick="showPage('debts')">+ Record Debt</button>
+            <button class="btn" onclick="showPage('stock')">+ Add Stock</button>
+            <button class="btn" onclick="showPage('sales')">+ Record Sale</button>
         </div>
-        <div class="form-group">
-          <label>Item / Description</label>
-          <input type="text" id="debt-item" required placeholder="e.g. 2kg sugar, credit goods" />
-        </div>
-        <div class="form-group">
-          <label>Amount (KSh)</label>
-          <input type="number" id="debt-amount" required min="1" step="1" placeholder="0" />
-        </div>
-        <button type="submit" class="btn btn-primary">Save Debt</button>
-      </form>
     </div>
-  </div>
 
-  <!-- Pay Debt Modal -->
-  <div class="modal-overlay" id="pay-modal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Record Payment</h3>
-        <button class="close-btn" onclick="closeModal('pay-modal')">×</button>
-      </div>
-      <form id="pay-form">
-        <input type="hidden" id="pay-debt-id" />
-        <div class="form-group">
-          <label>Customer</label>
-          <input type="text" id="pay-customer-name" readonly />
-        </div>
-        <div class="form-group">
-          <label>Item</label>
-          <input type="text" id="pay-item" readonly />
-        </div>
-        <div class="form-group">
-          <label>Outstanding Balance (KSh)</label>
-          <input type="text" id="pay-balance" readonly />
-        </div>
-        <div class="form-group">
-          <label>Payment Amount (KSh)</label>
-          <input type="number" id="pay-amount" required min="1" step="1" placeholder="0" />
-        </div>
-        <button type="submit" class="btn btn-primary">Record Payment</button>
-      </form>
+    <div class="section">
+        <h3>⚠️ Low-stock Alerts</h3>
+        <div id="lowStockList"></div>
     </div>
-  </div>
 
-  <!-- Product Modal -->
-  <div class="modal-overlay" id="product-modal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Add Product</h3>
-        <button class="close-btn" onclick="closeModal('product-modal')">×</button>
-      </div>
-      <form id="product-form">
-        <div class="form-group">
-          <label>Product Name</label>
-          <input type="text" id="product-name" required placeholder="e.g. Cooking Oil 1L" />
+    <div class="section">
+        <h3>📊 Business Overview</h3>
+        <div id="overviewText" style="font-size:13px;color:var(--muted)">
+            Loading business information...
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Quantity</label>
-            <input type="number" id="product-qty" required min="0" step="1" placeholder="0" />
-          </div>
-          <div class="form-group">
-            <label>Buy Price (KSh)</label>
-            <input type="number" id="product-buy" required min="0" step="1" placeholder="0" />
-          </div>
-        </div>
-        <button type="submit" class="btn btn-primary">Save Product</button>
-      </form>
     </div>
-  </div>
+</section>
 
-  <!-- Sale Modal -->
-  <div class="modal-overlay" id="sale-modal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>New Sale</h3>
-        <button class="close-btn" onclick="closeModal('sale-modal')">×</button>
-      </div>
-      <form id="sale-form">
-        <div class="form-group">
-          <label>Product</label>
-          <select id="sale-product" required>
-            <option value="">Select product...</option>
-          </select>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Quantity</label>
-            <input type="number" id="sale-qty" required min="1" step="1" placeholder="1" />
-          </div>
-          <div class="form-group">
-            <label>Sell Price (KSh)</label>
-            <input type="number" id="sale-price" required min="1" step="1" placeholder="0" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Total (KSh)</label>
-          <input type="text" id="sale-total" readonly value="0" />
-        </div>
-        <button type="submit" class="btn btn-primary">Complete Sale</button>
-      </form>
+<!-- CUSTOMERS -->
+
+<section class="page" id="customers">
+    <div class="section">
+        <h3>👥 Add New Customer</h3>
+        <form id="customerForm">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Customer name</label>
+                    <input id="customerName" required placeholder="Full name">
+                </div>
+                <div class="field">
+                    <label>Phone number</label>
+                    <input id="customerPhone" placeholder="07XXXXXXXX">
+                </div>
+            </div>
+            <button class="btn form-actions">Save Customer</button>
+        </form>
     </div>
-  </div>
 
-  <!-- Expense Modal -->
-  <div class="modal-overlay" id="expense-modal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Add Expense</h3>
-        <button class="close-btn" onclick="closeModal('expense-modal')">×</button>
-      </div>
-      <form id="expense-form">
-        <div class="form-group">
-          <label>Description</label>
-          <input type="text" id="expense-desc" required placeholder="e.g. Transport, Rent, Airtime" />
-        </div>
-        <div class="form-group">
-          <label>Amount (KSh)</label>
-          <input type="number" id="expense-amount" required min="1" step="1" placeholder="0" />
-        </div>
-        <button type="submit" class="btn btn-primary">Save Expense</button>
-      </form>
+    <div class="section">
+        <h3>Customer List</h3>
+        <div id="customerList"></div>
     </div>
-  </div>
+</section>
 
-  <div class="toast" id="toast"></div>
+<!-- DEBTS -->
 
-  <script>
-    // ==================== SUPABASE SETUP ====================
-    const SUPABASE_URL = 'https://eaqgfhbbrwkxzngdooda.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_-ctq6srShLcQR3-kdM9uhw_12BFUoNS';
+<section class="page" id="debts">
+    <div class="section">
+        <h3>📋 Record New Debt</h3>
+        <form id="debtForm">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Select customer</label>
+                    <select id="debtCustomer" required>
+                        <option value="">Choose customer</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Item / Description</label>
+                    <input id="debtItem" placeholder="e.g. Sugar, flour" required>
+                </div>
+                <div class="field">
+                    <label>Amount (KSh)</label>
+                    <input id="debtAmount" type="number" min="0.01" step="0.01" required>
+                </div>
+            </div>
+            <button class="btn form-actions">Save Debt</button>
+        </form>
+    </div>
 
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    <div class="section">
+        <h3>Debt Records</h3>
+        <div id="debtList"></div>
+    </div>
+</section>
 
-    let currentUser = null;
-    let isSignUp = false;
+<!-- STOCK -->
 
-    // ==================== UTILITIES ====================
-    function formatKSh(amount) {
-      return 'KSh ' + Number(amount || 0).toLocaleString('en-KE');
-    }
+<section class="page" id="stock">
+    <div class="section">
+        <h3>📦 Add New Product</h3>
+        <form id="productForm">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Product name</label>
+                    <input id="productName" placeholder="Product name" required>
+                </div>
+                <div class="field">
+                    <label>Quantity</label>
+                    <input id="productQty" type="number" min="1" step="1" required>
+                </div>
+                <div class="field">
+                    <label>Buying price per item (KSh)</label>
+                    <input id="productPrice" type="number" min="0" step="0.01" required>
+                </div>
+            </div>
+            <button class="btn form-actions">Add Product</button>
+        </form>
+    </div>
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2800);
-    }
+    <div class="section">
+        <h3>Stock Inventory</h3>
+        <div id="productList"></div>
+    </div>
+</section>
 
-    function openModal(id) {
-      document.getElementById(id).classList.add('show');
-      if (id === 'debt-modal') loadCustomersForSelect();
-      if (id === 'sale-modal') loadProductsForSelect();
-    }
+<!-- SALES -->
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('show');
-    }
+<section class="page" id="sales">
+    <div class="section">
+        <h3>💰 Record New Sale</h3>
+        <form id="saleForm">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Select product</label>
+                    <select id="saleProduct" required>
+                        <option value="">Choose product</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Quantity sold</label>
+                    <input id="saleQty" type="number" min="1" step="1" required>
+                </div>
+                <div class="field">
+                    <label>Selling price per item (KSh)</label>
+                    <input id="salePrice" type="number" min="0.01" step="0.01" required>
+                </div>
+            </div>
+            <div id="salePreview" class="money" style="margin:10px 0"></div>
+            <button class="btn form-actions">Save Sale</button>
+        </form>
+    </div>
 
-    // Close modal on overlay click
-    document.querySelectorAll('.modal-overlay').forEach(overlay => {
-      overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) overlay.classList.remove('show');
-      });
+    <div class="section">
+        <h3>Sales History</h3>
+        <div id="salesList"></div>
+    </div>
+</section>
+
+<!-- EXPENSES -->
+
+<section class="page" id="expenses">
+    <div class="section">
+        <h3>💸 Record Business Expense</h3>
+        <form id="expenseForm">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Description</label>
+                    <input id="expenseDescription" placeholder="e.g. Electricity, transport" required>
+                </div>
+                <div class="field">
+                    <label>Amount (KSh)</label>
+                    <input id="expenseAmount" type="number" min="0.01" step="0.01" required>
+                </div>
+            </div>
+            <button class="btn form-actions">Save Expense</button>
+        </form>
+    </div>
+
+    <div class="section">
+        <h3>Expense History</h3>
+        <div id="expenseList"></div>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    DeniBook Kenya · Cloud<br>
+    Simple business management for Kenyan entrepreneurs 🇰🇪
+</footer>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* =====================================
+   SUPABASE CONFIGURATION
+===================================== */
+
+const SUPABASE_URL = "https://eaqgfhbbrwkxzngdooda.supabase.co";
+
+const SUPABASE_ANON_KEY =
+"sb_publishable_-ctq6srShLcQR3-kdM9uhw_12BFUO";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+let currentUser = null;
+
+let customers = [];
+let debts = [];
+let products = [];
+let sales = [];
+let expenses = [];
+
+const money = amount =>
+    "KSh " + Number(amount || 0).toLocaleString("en-KE", {
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
     });
 
-    // ==================== AUTH ====================
-    const authForm = document.getElementById('auth-form');
-    const authError = document.getElementById('auth-error');
-    const authSubmit = document.getElementById('auth-submit');
-    const authToggleLink = document.getElementById('auth-toggle-link');
-    const authToggleText = document.getElementById('auth-toggle-text');
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[c]);
+}
 
-    authToggleLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      isSignUp = !isSignUp;
-      authSubmit.textContent = isSignUp ? 'Sign Up' : 'Log In';
-      authToggleText.textContent = isSignUp ? 'Already have an account?' : "Don't have an account?";
-      authToggleLink.textContent = isSignUp ? 'Log In' : 'Sign Up';
-      authError.style.display = 'none';
+function notify(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.style.display = "block";
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => {
+        toast.style.display = "none";
+    }, 3000);
+}
+
+function setLoading(form, loading) {
+    const button = form.querySelector("button[type='submit'],button:not([type])");
+    if (!button) return;
+    button.disabled = loading;
+    if (loading) {
+        button.dataset.originalText = button.textContent;
+        button.textContent = "Please wait...";
+    } else {
+        button.textContent = button.dataset.originalText || "Save";
+    }
+}
+
+function formatDate(date) {
+    return new Date(date).toLocaleDateString("en-KE", {
+        year:"numeric",
+        month:"short",
+        day:"numeric"
     });
+}
 
-    authForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      authError.style.display = 'none';
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
+function validAmount(value) {
+    return Number.isFinite(Number(value)) && Number(value) > 0;
+}
 
-      authSubmit.disabled = true;
-      authSubmit.textContent = isSignUp ? 'Creating...' : 'Logging in...';
+/* =====================================
+   AUTHENTICATION
+===================================== */
 
-      try {
+const authForm = document.getElementById("authForm");
+
+document.getElementById("loginBtn").addEventListener("click", async e => {
+    e.preventDefault();
+    await authenticate("login");
+});
+
+document.getElementById("signupBtn").addEventListener("click", async () => {
+    await authenticate("signup");
+});
+
+async function authenticate(mode) {
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    const message = document.getElementById("authMessage");
+
+    message.textContent = "";
+
+    if (!email || password.length < 6) {
+        message.textContent = "Enter a valid email and password of at least 6 characters.";
+        return;
+    }
+
+    document.getElementById("loginBtn").disabled = true;
+    document.getElementById("signupBtn").disabled = true;
+
+    try {
         let result;
-        if (isSignUp) {
-          result = await supabase.auth.signUp({ email, password });
+
+        if (mode === "signup") {
+            result = await db.auth.signUp({email,password});
+
+            if (!result.error && !result.data.session) {
+                message.style.color = "green";
+                message.textContent =
+                    "Account created! Check your email to confirm your account, then log in.";
+            }
         } else {
-          result = await supabase.auth.signInWithPassword({ email, password });
+            result = await db.auth.signInWithPassword({email,password});
         }
 
         if (result.error) throw result.error;
 
-        if (isSignUp && result.data.user && !result.data.session) {
-          showToast('Check your email to confirm signup (if required)');
+        if (result.data.session) {
+            currentUser = result.data.user;
+            await startApp();
         }
-      } catch (err) {
-        authError.textContent = err.message || 'Authentication failed';
-        authError.style.display = 'block';
-      } finally {
-        authSubmit.disabled = false;
-        authSubmit.textContent = isSignUp ? 'Sign Up' : 'Log In';
-      }
-    });
 
-    document.getElementById('logout-btn').addEventListener('click', async () => {
-      await supabase.auth.signOut();
-    });
+    } catch(error) {
+        message.style.color = "red";
+        message.textContent = error.message;
+    } finally {
+        document.getElementById("loginBtn").disabled = false;
+        document.getElementById("signupBtn").disabled = false;
+    }
+}
 
-    // Auth state listener
-    supabase.auth.onAuthStateChange((event, session) => {
-      if (session?.user) {
+async function logout() {
+    const {error} = await db.auth.signOut();
+    if (error) {
+        notify(error.message);
+        return;
+    }
+
+    currentUser = null;
+    document.getElementById("app").classList.add("hidden");
+    document.getElementById("authScreen").classList.remove("hidden");
+    document.getElementById("authPassword").value = "";
+}
+
+db.auth.onAuthStateChange((event, session) => {
+    if (session?.user && !currentUser) {
         currentUser = session.user;
-        document.getElementById('auth-screen').style.display = 'none';
-        document.getElementById('app').style.display = 'block';
-        document.getElementById('user-email').textContent = currentUser.email;
-        loadAllData();
-      } else {
-        currentUser = null;
-        document.getElementById('auth-screen').style.display = 'flex';
-        document.getElementById('app').style.display = 'none';
-      }
+        startApp();
+    }
+});
+
+async function checkSession() {
+    const {data,error} = await db.auth.getSession();
+
+    if (error) {
+        notify(error.message);
+        return;
+    }
+
+    if (data.session) {
+        currentUser = data.session.user;
+        await startApp();
+    }
+}
+
+/* =====================================
+   APPLICATION NAVIGATION
+===================================== */
+
+document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+        showPage(tab.dataset.page);
+    });
+});
+
+function showPage(page) {
+    document.querySelectorAll(".page").forEach(p => {
+        p.classList.remove("active");
     });
 
-    // ==================== TABS ====================
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-
-      document.getElementById('tab-' + tabName).classList.add('active');
-      document.querySelector(`.nav-item[data-tab="${tabName}"]`)?.classList.add('active');
-
-      // Refresh data for the tab
-      if (tabName === 'home') loadDashboard();
-      if (tabName === 'customers') loadCustomers();
-      if (tabName === 'debts') loadDebts();
-      if (tabName === 'stock') loadProducts();
-      if (tabName === 'sales') loadSales();
-      if (tabName === 'expenses') loadExpenses();
-    }
-
-    // ==================== DATA LOADERS ====================
-    async function loadAllData() {
-      await Promise.all([
-        loadDashboard(),
-        loadCustomers(),
-        loadDebts(),
-        loadProducts(),
-        loadSales(),
-        loadExpenses()
-      ]);
-    }
-
-    async function loadDashboard() {
-      if (!currentUser) return;
-
-      // Outstanding debts
-      const { data: debts } = await supabase
-        .from('debts')
-        .select('amount, paid')
-        .eq('user_id', currentUser.id);
-
-      let outstanding = 0;
-      (debts || []).forEach(d => {
-        outstanding += Math.max(0, (d.amount || 0) - (d.paid || 0));
-      });
-      document.getElementById('kpi-debts').textContent = formatKSh(outstanding);
-
-      // Stock value
-      const { data: products } = await supabase
-        .from('products')
-        .select('qty, buy_price')
-        .eq('user_id', currentUser.id);
-
-      let stockValue = 0;
-      (products || []).forEach(p => {
-        stockValue += (p.qty || 0) * (p.buy_price || 0);
-      });
-      document.getElementById('kpi-stock').textContent = formatKSh(stockValue);
-
-      // Total sales
-      const { data: sales } = await supabase
-        .from('sales')
-        .select('total')
-        .eq('user_id', currentUser.id);
-
-      let totalSales = 0;
-      (sales || []).forEach(s => totalSales += (s.total || 0));
-      document.getElementById('kpi-sales').textContent = formatKSh(totalSales);
-
-      // Expenses
-      const { data: expenses } = await supabase
-        .from('expenses')
-        .select('amount')
-        .eq('user_id', currentUser.id);
-
-      let totalExpenses = 0;
-      (expenses || []).forEach(e => totalExpenses += (e.amount || 0));
-
-      // Net profit (simple: sales - expenses). Note: cost of goods not deducted here for simplicity.
-      const netProfit = totalSales - totalExpenses;
-      document.getElementById('kpi-profit').textContent = formatKSh(netProfit);
-
-      // Low stock alerts (qty <= 3)
-      const lowStock = (products || []).filter(p => (p.qty || 0) <= 3);
-      const lowList = document.getElementById('low-stock-list');
-      if (lowStock.length === 0) {
-        lowList.innerHTML = '<div class="empty-state">No low stock items 🎉</div>';
-      } else {
-        lowList.innerHTML = lowStock.map(p => `
-          <div class="alert-item">
-            <strong>${escapeHtml(p.name)}</strong> — only ${p.qty} left
-          </div>
-        `).join('');
-      }
-    }
-
-    async function loadCustomers() {
-      if (!currentUser) return;
-      const { data, error } = await supabase
-        .from('customers')
-        .select('*')
-        .eq('user_id', currentUser.id)
-        .order('name');
-
-      const list = document.getElementById('customers-list');
-      if (error) {
-        list.innerHTML = `<div class="empty-state">Error loading customers</div>`;
-        return;
-      }
-      if (!data || data.length === 0) {
-        list.innerHTML = '<div class="empty-state">No customers yet. Add your first one!</div>';
-        return;
-      }
-      list.innerHTML = data.map(c => `
-        <div class="list-item">
-          <div class="info">
-            <div class="name">${escapeHtml(c.name)}</div>
-            <div class="meta">${c.phone ? escapeHtml(c.phone) : 'No phone'}</div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function loadCustomersForSelect() {
-      const select = document.getElementById('debt-customer');
-      select.innerHTML = '<option value="">Select customer...</option>';
-      if (!currentUser) return;
-
-      const { data } = await supabase
-        .from('customers')
-        .select('id, name')
-        .eq('user_id', currentUser.id)
-        .order('name');
-
-      (data || []).forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c.id;
-        opt.textContent = c.name;
-        select.appendChild(opt);
-      });
-    }
-
-    async function loadDebts() {
-      if (!currentUser) return;
-      const { data, error } = await supabase
-        .from('debts')
-        .select('*')
-        .eq('user_id', currentUser.id)
-        .order('id', { ascending: false });
-
-      const list = document.getElementById('debts-list');
-      if (error) {
-        list.innerHTML = `<div class="empty-state">Error loading debts</div>`;
-        return;
-      }
-      if (!data || data.length === 0) {
-        list.innerHTML = '<div class="empty-state">No debts recorded yet</div>';
-        return;
-      }
-
-      list.innerHTML = data.map(d => {
-        const paid = d.paid || 0;
-        const remaining = Math.max(0, (d.amount || 0) - paid);
-        let statusBadge = '';
-        if (remaining <= 0) {
-          statusBadge = '<span class="badge badge-paid">PAID</span>';
-        } else if (paid > 0) {
-          statusBadge = '<span class="badge badge-partial">PARTIAL</span>';
-        } else {
-          statusBadge = '<span class="badge badge-unpaid">UNPAID</span>';
-        }
-
-        return `
-          <div class="list-item">
-            <div class="info">
-              <div class="name">${escapeHtml(d.customer_name || 'Unknown')} ${statusBadge}</div>
-              <div class="meta">${escapeHtml(d.item || '')}</div>
-              <div class="meta">
-                Amount: ${formatKSh(d.amount)} · Paid: \( {formatKSh(paid)} · Balance: <strong> \){formatKSh(remaining)}</strong>
-              </div>
-              ${remaining > 0 ? `
-                <div class="debt-actions">
-                  <button class="btn btn-sm btn-accent" onclick="openPayModal('\( {d.id}', ' \){escapeHtml(d.customer_name || '')}', '${escapeHtml(d.item || '')}', ${remaining})">+ Pay</button>
-                </div>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openPayModal(debtId, customerName, item, balance) {
-      document.getElementById('pay-debt-id').value = debtId;
-      document.getElementById('pay-customer-name').value = customerName;
-      document.getElementById('pay-item').value = item;
-      document.getElementById('pay-balance').value = formatKSh(balance);
-      document.getElementById('pay-amount').value = '';
-      document.getElementById('pay-amount').max = balance;
-      openModal('pay-modal');
-    }
-
-    async function loadProducts() {
-      if (!currentUser) return;
-      const { data, error } = await supabase
-        .from('products')
-        .select('*')
-        .eq('user_id', currentUser.id)
-        .order('name');
-
-      const list = document.getElementById('products-list');
-      if (error) {
-        list.innerHTML = `<div class="empty-state">Error loading stock</div>`;
-        return;
-      }
-      if (!data || data.length === 0) {
-        list.innerHTML = '<div class="empty-state">No products in stock yet</div>';
-        return;
-      }
-      list.innerHTML = data.map(p => `
-        <div class="list-item">
-          <div class="info">
-            <div class="name">${escapeHtml(p.name)}</div>
-            <div class="meta">Qty: <strong>${p.qty}</strong> · Buy: ${formatKSh(p.buy_price)} · Value: ${formatKSh((p.qty||0)*(p.buy_price||0))}</div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function loadProductsForSelect() {
-      const select = document.getElementById('sale-product');
-      select.innerHTML = '<option value="">Select product...</option>';
-      if (!currentUser) return;
-
-      const { data } = await supabase
-        .from('products')
-        .select('id, name, qty, buy_price')
-        .eq('user_id', currentUser.id)
-        .gt('qty', 0)
-        .order('name');
-
-      (data || []).forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = p.id;
-        opt.textContent = `${p.name} (Qty: ${p.qty})`;
-        opt.dataset.qty = p.qty;
-        opt.dataset.name = p.name;
-        select.appendChild(opt);
-      });
-    }
-
-    async function loadSales() {
-      if (!currentUser) return;
-      const { data, error } = await supabase
-        .from('sales')
-        .select('*')
-        .eq('user_id', currentUser.id)
-        .order('id', { ascending: false });
-
-      const list = document.getElementById('sales-list');
-      if (error) {
-        list.innerHTML = `<div class="empty-state">Error loading sales</div>`;
-        return;
-      }
-      if (!data || data.length === 0) {
-        list.innerHTML = '<div class="empty-state">No sales recorded yet</div>';
-        return;
-      }
-      list.innerHTML = data.map(s => `
-        <div class="list-item">
-          <div class="info">
-            <div class="name">${escapeHtml(s.product_name)}</div>
-            <div class="meta">Qty: ${s.qty} × \( {formatKSh(s.sell_price)} = <span class="amount"> \){formatKSh(s.total)}</span></div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function loadExpenses() {
-      if (!currentUser) return;
-      const { data, error } = await supabase
-        .from('expenses')
-        .select('*')
-        .eq('user_id', currentUser.id)
-        .order('id', { ascending: false });
-
-      const list = document.getElementById('expenses-list');
-      if (error) {
-        list.innerHTML = `<div class="empty-state">Error loading expenses</div>`;
-        return;
-      }
-      if (!data || data.length === 0) {
-        list.innerHTML = '<div class="empty-state">No expenses recorded yet</div>';
-        return;
-      }
-      list.innerHTML = data.map(e => `
-        <div class="list-item">
-          <div class="info">
-            <div class="name">${escapeHtml(e.description)}</div>
-            <div class="meta"><span class="amount">${formatKSh(e.amount)}</span></div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // ==================== FORM HANDLERS ====================
-    // Customer
-    document.getElementById('customer-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-
-      const name = document.getElementById('customer-name').value.trim();
-      const phone = document.getElementById('customer-phone').value.trim();
-
-      const { error } = await supabase.from('customers').insert({
-        user_id: currentUser.id,
-        name,
-        phone: phone || null
-      });
-
-      if (error) {
-        showToast('Error: ' + error.message);
-        return;
-      }
-      showToast('Customer added ✓');
-      closeModal('customer-modal');
-      document.getElementById('customer-form').reset();
-      loadCustomers();
+    document.querySelectorAll(".tab").forEach(t => {
+        t.classList.remove("active");
     });
 
-    // Debt
-    document.getElementById('debt-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
+    document.getElementById(page).classList.add("active");
 
-      const customerId = document.getElementById('debt-customer').value;
-      const customerName = document.getElementById('debt-customer').selectedOptions[0]?.textContent || '';
-      const item = document.getElementById('debt-item').value.trim();
-      const amount = parseFloat(document.getElementById('debt-amount').value);
+    const tab = document.querySelector(`.tab[data-page="${page}"]`);
+    if (tab) tab.classList.add("active");
 
-      const { error } = await supabase.from('debts').insert({
-        user_id: currentUser.id,
-        customer_id: customerId,
-        customer_name: customerName,
-        item,
-        amount,
-        paid: 0
-      });
+    window.scrollTo({top:0,behavior:"smooth"});
+}
 
-      if (error) {
-        showToast('Error: ' + error.message);
-        return;
-      }
-      showToast('Debt recorded ✓');
-      closeModal('debt-modal');
-      document.getElementById('debt-form').reset();
-      loadDebts();
-      loadDashboard();
-    });
+async function startApp() {
+    if (!currentUser) return;
 
-    // Pay debt
-    document.getElementById('pay-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
+    document.getElementById("authScreen").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+    document.getElementById("userEmail").textContent = currentUser.email;
 
-      const debtId = document.getElementById('pay-debt-id').value;
-      const payAmount = parseFloat(document.getElementById('pay-amount').value);
+    await refreshAll();
+}
 
-      // Get current debt
-      const { data: debt, error: fetchErr } = await supabase
-        .from('debts')
-        .select('amount, paid')
-        .eq('id', debtId)
+/* =====================================
+   DATABASE HELPERS
+===================================== */
+
+async function fetchTable(table) {
+    const {data,error} = await db
+        .from(table)
+        .select("*")
+        .order("created_at",{ascending:false});
+
+    if (error) throw error;
+
+    return data || [];
+}
+
+async function insertRecord(table, values) {
+    const {data,error} = await db
+        .from(table)
+        .insert({
+            ...values,
+            user_id:currentUser.id
+        })
+        .select()
         .single();
 
-      if (fetchErr || !debt) {
-        showToast('Could not find debt');
+    if (error) throw error;
+
+    return data;
+}
+
+async function refreshAll() {
+    try {
+        const results = await Promise.all([
+            fetchTable("customers"),
+            fetchTable("debts"),
+            fetchTable("products"),
+            fetchTable("sales"),
+            fetchTable("expenses")
+        ]);
+
+        [customers,debts,products,sales,expenses] = results;
+
+        renderAll();
+
+    } catch(error) {
+        console.error(error);
+        notify("Database error: " + error.message);
+    }
+}
+
+/* =====================================
+   DASHBOARD
+===================================== */
+
+function renderDashboard() {
+    const outstanding = debts.reduce((sum,d) =>
+        sum + Math.max(0,Number(d.amount)-Number(d.paid || 0)),0
+    );
+
+    const stockValue = products.reduce((sum,p) =>
+        sum + Number(p.qty)*Number(p.buy_price),0
+    );
+
+    const totalSales = sales.reduce((sum,s) =>
+        sum + Number(s.total),0
+    );
+
+    const costOfGoods = sales.reduce((sum,s) =>
+        sum + Number(s.buy_price || 0)*Number(s.qty),0
+    );
+
+    const totalExpenses = expenses.reduce((sum,e) =>
+        sum + Number(e.amount),0
+    );
+
+    const profit = totalSales-costOfGoods-totalExpenses;
+
+    document.getElementById("kpiDebts").textContent = money(outstanding);
+    document.getElementById("kpiStock").textContent = money(stockValue);
+    document.getElementById("kpiSales").textContent = money(totalSales);
+    document.getElementById("kpiProfit").textContent = money(profit);
+
+    document.getElementById("overviewText").innerHTML = `
+        <p>Total customers: <strong>${customers.length}</strong></p>
+        <p>Total products: <strong>${products.length}</strong></p>
+        <p>Total transactions: <strong>${sales.length}</strong></p>
+        <p>Total expenses: <strong>${money(totalExpenses)}</strong></p>
+    `;
+
+    const lowProducts = products.filter(p => Number(p.qty)<=3);
+
+    document.getElementById("lowStockList").innerHTML =
+        lowProducts.length ? lowProducts.map(p => `
+            <div class="list-item">
+                <div class="item-main">
+                    <strong>${escapeHTML(p.name)}</strong>
+                    <small>Only ${Number(p.qty)} items remaining</small>
+                </div>
+                <span class="status low">LOW STOCK</span>
+            </div>
+        `).join("") : '<div class="empty">✅ All products have sufficient stock.</div>';
+}
+
+/* =====================================
+   CUSTOMERS
+===================================== */
+
+document.getElementById("customerForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const form = e.target;
+    setLoading(form,true);
+
+    try {
+        const name = document.getElementById("customerName").value.trim();
+        const phone = document.getElementById("customerPhone").value.trim();
+
+        if (!name) throw new Error("Enter customer name.");
+
+        await insertRecord("customers",{name,phone});
+
+        form.reset();
+        await refreshAll();
+        notify("Customer added successfully.");
+
+    } catch(error) {
+        notify(error.message);
+    } finally {
+        setLoading(form,false);
+    }
+});
+
+function renderCustomers() {
+    document.getElementById("customerList").innerHTML =
+        customers.length ? customers.map(c => `
+            <div class="list-item">
+                <div class="item-main">
+                    <strong>${escapeHTML(c.name)}</strong>
+                    <small>${escapeHTML(c.phone || "No phone number")}</small>
+                </div>
+            </div>
+        `).join("") : '<div class="empty">No customers registered yet.</div>';
+
+    const select = document.getElementById("debtCustomer");
+    const previous = select.value;
+
+    select.innerHTML = '<option value="">Choose customer</option>' +
+        customers.map(c => `
+            <option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>
+        `).join("");
+
+    if (customers.some(c => String(c.id) === previous)) {
+        select.value = previous;
+    }
+}
+
+/* =====================================
+   DEBTS AND REPAYMENTS
+===================================== */
+
+document.getElementById("debtForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const form = e.target;
+    setLoading(form,true);
+
+    try {
+        const customerId = document.getElementById("debtCustomer").value;
+        const customer = customers.find(c => String(c.id) === customerId);
+        const item = document.getElementById("debtItem").value.trim();
+        const amount = Number(document.getElementById("debtAmount").value);
+
+        if (!customer) throw new Error("Select a customer.");
+        if (!validAmount(amount)) throw new Error("Enter a valid amount.");
+
+        await insertRecord("debts",{
+            customer_id:customer.id,
+            customer_name:customer.name,
+            item,
+            amount,
+            paid:0
+        });
+
+        form.reset();
+        await refreshAll();
+        notify("Debt recorded successfully.");
+
+    } catch(error) {
+        notify(error.message);
+    } finally {
+        setLoading(form,false);
+    }
+});
+
+async function payDebt(id) {
+    const debt = debts.find(d => String(d.id) === String(id));
+    if (!debt) return;
+
+    const balance = Number(debt.amount)-Number(debt.paid || 0);
+
+    if (balance <= 0) {
+        notify("This debt is already fully paid.");
         return;
-      }
-
-      const newPaid = Math.min((debt.paid || 0) + payAmount, debt.amount);
-
-      const { error } = await supabase
-        .from('debts')
-        .update({ paid: newPaid })
-        .eq('id', debtId)
-        .eq('user_id', currentUser.id);
-
-      if (error) {
-        showToast('Error: ' + error.message);
-        return;
-      }
-      showToast('Payment recorded ✓');
-      closeModal('pay-modal');
-      loadDebts();
-      loadDashboard();
-    });
-
-    // Product
-    document.getElementById('product-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-
-      const name = document.getElementById('product-name').value.trim();
-      const qty = parseInt(document.getElementById('product-qty').value, 10);
-      const buy_price = parseFloat(document.getElementById('product-buy').value);
-
-      const { error } = await supabase.from('products').insert({
-        user_id: currentUser.id,
-        name,
-        qty,
-        buy_price
-      });
-
-      if (error) {
-        showToast('Error: ' + error.message);
-        return;
-      }
-      showToast('Product added ✓');
-      closeModal('product-modal');
-      document.getElementById('product-form').reset();
-      loadProducts();
-      loadDashboard();
-    });
-
-    // Sale - with stock deduction
-    document.getElementById('sale-qty').addEventListener('input', updateSaleTotal);
-    document.getElementById('sale-price').addEventListener('input', updateSaleTotal);
-    document.getElementById('sale-product').addEventListener('change', updateSaleTotal);
-
-    function updateSaleTotal() {
-      const qty = parseFloat(document.getElementById('sale-qty').value) || 0;
-      const price = parseFloat(document.getElementById('sale-price').value) || 0;
-      document.getElementById('sale-total').value = formatKSh(qty * price);
     }
 
-    document.getElementById('sale-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
+    const answer = prompt(
+        `Customer: ${debt.customer_name}\n` +
+        `Item: ${debt.item}\n` +
+        `Outstanding balance: ${money(balance)}\n\n` +
+        `Enter repayment amount in KSh:`
+    );
 
-      const productSelect = document.getElementById('sale-product');
-      const productId = productSelect.value;
-      const productName = productSelect.selectedOptions[0]?.dataset.name || productSelect.selectedOptions[0]?.textContent;
-      const availableQty = parseInt(productSelect.selectedOptions[0]?.dataset.qty || '0', 10);
-      const qty = parseInt(document.getElementById('sale-qty').value, 10);
-      const sell_price = parseFloat(document.getElementById('sale-price').value);
-      const total = qty * sell_price;
+    if (answer === null) return;
 
-      if (qty > availableQty) {
-        showToast(`Only ${availableQty} in stock!`);
+    const amount = Number(answer);
+
+    if (!validAmount(amount) || amount > balance) {
+        notify("Enter a valid amount not exceeding the outstanding balance.");
         return;
-      }
-
-      // Insert sale
-      const { error: saleError } = await supabase.from('sales').insert({
-        user_id: currentUser.id,
-        product_name: productName,
-        qty,
-        sell_price,
-        total
-      });
-
-      if (saleError) {
-        showToast('Error: ' + saleError.message);
-        return;
-      }
-
-      // Deduct stock
-      const newQty = availableQty - qty;
-      const { error: stockError } = await supabase
-        .from('products')
-        .update({ qty: newQty })
-        .eq('id', productId)
-        .eq('user_id', currentUser.id);
-
-      if (stockError) {
-        showToast('Sale saved but stock update failed');
-      } else {
-        showToast('Sale completed ✓');
-      }
-
-      closeModal('sale-modal');
-      document.getElementById('sale-form').reset();
-      document.getElementById('sale-total').value = '0';
-      loadSales();
-      loadProducts();
-      loadDashboard();
-    });
-
-    // Expense
-    document.getElementById('expense-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-
-      const description = document.getElementById('expense-desc').value.trim();
-      const amount = parseFloat(document.getElementById('expense-amount').value);
-
-      const { error } = await supabase.from('expenses').insert({
-        user_id: currentUser.id,
-        description,
-        amount
-      });
-
-      if (error) {
-        showToast('Error: ' + error.message);
-        return;
-      }
-      showToast('Expense added ✓');
-      closeModal('expense-modal');
-      document.getElementById('expense-form').reset();
-      loadExpenses();
-      loadDashboard();
-    });
-
-    // ==================== HELPERS ====================
-    function escapeHtml(text) {
-      if (!text) return '';
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
     }
 
-    // Initial check
-    (async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) {
-        currentUser = session.user;
-        document.getElementById('auth-screen').style.display = 'none';
-        document.getElementById('app').style.display = 'block';
-        document.getElementById('user-email').textContent = currentUser.email;
-        loadAllData();
-      }
-    })();
-  </script>
+    try {
+        const newPaid = Number(debt.paid || 0)+amount;
+
+        const {error} = await db
+            .from("debts")
+            .update({paid:newPaid})
+            .eq("id",id)
+            .eq("user_id",currentUser.id)
+            .eq("paid",debt.paid || 0);
+
+        if (error) throw error;
+
+        await refreshAll();
+        notify("Repayment recorded successfully.");
+
+    } catch(error) {
+        notify(error.message);
+    }
+}
+
+function renderDebts() {
+    document.getElementById("debtList").innerHTML =
+        debts.length ? debts.map(d => {
+            const balance = Number(d.amount)-Number(d.paid || 0);
+            const fullyPaid = balance <= 0;
+
+            return `
+                <div class="list-item">
+                    <div class="item-main">
+                        <strong>${escapeHTML(d.customer_name)}</strong>
+                        <small>${escapeHTML(d.item)}</small>
+                        <small>Amount: ${money(d.amount)}</small>
+                        <small>Paid: ${money(d.paid)}</small>
+                        <small>Balance: ${money(balance)}</small>
+                        <span class="status ${fullyPaid ? "paid":"unpaid"}">
+                            ${fullyPaid ? "FULLY PAID":"UNPAID"}
+                        </span>
+                    </div>
+                    <div class="item-right">
+                        <strong>${money(balance)}</strong>
+                        ${!fullyPaid ? `
+                            <br>
+                            <button class="btn btn-small" onclick="payDebt('${escapeHTML(d.id)}')">
+                                + Pay
+                            </button>
+                        `:""}
+                    </div>
+                </div>
+            `;
+        }).join("") : '<div class="empty">No debt records found.</div>';
+}
+
+/* =====================================
+   PRODUCTS AND STOCK
+===================================== */
+
+document.getElementById("productForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const form = e.target;
+    setLoading(form,true);
+
+    try {
+        const name = document.getElementById("productName").value.trim();
+        const qty = Number(document.getElementById("productQty").value);
+        const buy_price = Number(document.getElementById("productPrice").value);
+
+        if (!name || !Number.isInteger(qty) || qty < 1 || buy_price < 0) {
+            throw new Error("Enter valid product details.");
+        }
+
+        await insertRecord("products",{name,qty,buy_price});
+
+        form.reset();
+        await refreshAll();
+        notify("Product added successfully.");
+
+    } catch(error) {
+        notify(error.message);
+    } finally {
+        setLoading(form,false);
+    }
+});
+
+function renderProducts() {
+    document.getElementById("productList").innerHTML =
+        products.length ? products.map(p => `
+            <div class="list-item">
+                <div class="item-main">
+                    <strong>${escapeHTML(p.name)}</strong>
+                    <small>Quantity: ${Number(p.qty)} items</small>
+                    <small>Buying price: ${money(p.buy_price)}</small>
+                </div>
+                <div class="item-right">
+                    <strong>${money(Number(p.qty)*Number(p.buy_price))}</strong>
+                    <small>Stock value</small>
+                    ${Number(p.qty)<=3 ? '<div class="status low">LOW STOCK</div>':""}
+                </div>
+            </div>
+        `).join("") : '<div class="empty">No products in stock.</div>';
+
+    const select = document.getElementById("saleProduct");
+    const previous = select.value;
+
+    select.innerHTML = '<option value="">Choose product</option>' +
+        products.map(p => `
+            <option value="${escapeHTML(p.id)}" ${Number(p.qty)<=0 ? "disabled":""}>
+                ${escapeHTML(p.name)} (${Number(p.qty)} available)
+            </option>
+        `).join("");
+
+    if (products.some(p => String(p.id) === previous && Number(p.qty)>0)) {
+        select.value = previous;
+    }
+}
+
+/* =====================================
+   SALES
+===================================== */
+
+document.getElementById("saleProduct").addEventListener("change", updateSalePreview);
+document.getElementById("saleQty").addEventListener("input", updateSalePreview);
+document.getElementById("salePrice").addEventListener("input", updateSalePreview);
+
+function updateSalePreview() {
+    const qty = Number(document.getElementById("saleQty").value);
+    const price = Number(document.getElementById("salePrice").value);
+
+    document.getElementById("salePreview").textContent =
+        qty>0 && price>0 ? "Total: "+money(qty*price) : "";
+}
+
+document.getElementById("saleForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const form = e.target;
+    setLoading(form,true);
+
+    let updatedProduct = null;
+
+    try {
+        const productId = document.getElementById("saleProduct").value;
+        const product = products.find(p => String(p.id) === productId);
+
+        const qty = Number(document.getElementById("saleQty").value);
+        const sell_price = Number(document.getElementById("salePrice").value);
+
+        if (!product) throw new Error("Select a valid product.");
+        if (!Number.isInteger(qty) || qty < 1) throw new Error("Invalid quantity.");
+        if (qty > Number(product.qty)) throw new Error("Not enough stock available.");
+        if (!validAmount(sell_price)) throw new Error("Invalid selling price.");
+
+        const oldQty = Number(product.qty);
+        const newQty = oldQty-qty;
+
+        // Reduce inventory only when the recorded quantity still matches.
+        const {data,error:updateError} = await db
+            .from("products")
+            .update({qty:newQty})
+            .eq("id",product.id)
+            .eq("user_id",currentUser.id)
+            .eq("qty",oldQty)
+            .select()
+            .single();
+
+        if (updateError) throw updateError;
+
+        if (!data) throw new Error("Stock changed. Refresh and try again.");
+
+        updatedProduct = {
+            id:product.id,
+            oldQty,
+            newQty
+        };
+
+        const total = qty*sell_price;
+
+        await insertRecord("sales",{
+            product_name:product.name,
+            qty,
+            sell_price,
+            total,
+            buy_price:Number(product.buy_price)
+        });
+
+        form.reset();
+        document.getElementById("salePreview").textContent = "";
+
+        await refreshAll();
+        notify("Sale recorded and stock updated successfully.");
+
+    } catch(error) {
+        // Restore inventory if recording the sale fails.
+        if (updatedProduct) {
+            const {error:rollbackError} = await db
+                .from("products")
+                .update({qty:updatedProduct.oldQty})
+                .eq("id",updatedProduct.id)
+                .eq("user_id",currentUser.id)
+                .eq("qty",updatedProduct.newQty);
+
+            if (rollbackError) {
+                notify("Sale saving failed and stock restoration needs attention. Refresh your inventory.");
+                await refreshAll();
+                return;
+            }
+        }
+
+        notify(error.message);
+
+    } finally {
+        setLoading(form,false);
+    }
+});
+
+function renderSales() {
+    document.getElementById("salesList").innerHTML =
+        sales.length ? sales.map(s => `
+            <div class="list-item">
+                <div class="item-main">
+                    <strong>${escapeHTML(s.product_name)}</strong>
+                    <small>Quantity: ${Number(s.qty)}</small>
+                    <small>Price per item: ${money(s.sell_price)}</small>
+                    <small>${formatDate(s.created_at)}</small>
+                </div>
+                <div class="item-right">
+                    <strong class="money">${money(s.total)}</strong>
+                </div>
+            </div>
+        `).join("") : '<div class="empty">No sales recorded yet.</div>';
+}
+
+/* =====================================
+   EXPENSES
+===================================== */
+
+document.getElementById("expenseForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const form = e.target;
+    setLoading(form,true);
+
+    try {
+        const description = document.getElementById("expenseDescription").value.trim();
+        const amount = Number(document.getElementById("expenseAmount").value);
+
+        if (!description || !validAmount(amount)) {
+            throw new Error("Enter a valid expense description and amount.");
+        }
+
+        await insertRecord("expenses",{description,amount});
+
+        form.reset();
+        await refreshAll();
+        notify("Expense saved successfully.");
+
+    } catch(error) {
+        notify(error.message);
+    } finally {
+        setLoading(form,false);
+    }
+});
+
+function renderExpenses() {
+    document.getElementById("expenseList").innerHTML =
+        expenses.length ? expenses.map(e => `
+            <div class="list-item">
+                <div class="item-main">
+                    <strong>${escapeHTML(e.description)}</strong>
+                    <small>${formatDate(e.created_at)}</small>
+                </div>
+                <div class="item-right">
+                    <strong>${money(e.amount)}</strong>
+                </div>
+            </div>
+        `).join("") : '<div class="empty">No expenses recorded yet.</div>';
+}
+
+/* =====================================
+   RENDER ALL
+===================================== */
+
+function renderAll() {
+    renderDashboard();
+    renderCustomers();
+    renderDebts();
+    renderProducts();
+    renderSales();
+    renderExpenses();
+}
+
+/* =====================================
+   START
+===================================== */
+
+checkSession();
+
+</script>
 </body>
 </html>
