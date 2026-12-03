@@ -297,6 +297,8 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:25px}
     <button class="tab" data-page="stock">📦 Stock</button>
     <button class="tab" data-page="sales">💰 Sales</button>
     <button class="tab" data-page="expenses">💸 Expenses</button>
+  <button class="tab" id="adminTabBtn" data-page="admin" style="display:none;background:#101827;color:#fff;">👑 Admin</button>
+  
 </nav>
 
 <main>
@@ -531,7 +533,19 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:25px}
         <div id="expenseList"></div>
     </div>
 </section>
-
+<!-- ADMIN -->
+<section class="page" id="admin">
+  <div class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;">👑 Leshan Admin Dashboard</h3>
+      <button class="btn btn-small" onclick="loadAdminStats()">Refresh</button>
+    </div>
+    <div id="adminStatsGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;"></div>
+    <h4 style="margin:0 0 10px;">Recent Registered Users</h4>
+    <div id="adminUsersList"></div>
+  </div>
+</section>
+  
 </main>
 
 <footer>
@@ -744,6 +758,8 @@ function showPage(page) {
 
 async function startApp() {
     if (!currentUser) return;
+  checkAdminAccess(currentUser);
+  
 
     document.getElementById("authScreen").classList.add("hidden");
     document.getElementById("app").classList.remove("hidden");
@@ -1466,7 +1482,60 @@ db.auth.onAuthStateChange(async (event) => {
     }
   }
 });
-    
+function checkAdminAccess(user) {
+  const btn = document.getElementById("adminTabBtn");
+  if (!btn) return;
+  if (user && (user.email || "").toLowerCase() === "leshan950@gmail.com") {
+    btn.style.display = "inline-block";
+    loadAdminStats();
+  } else {
+    btn.style.display = "none";
+  }
+}
+
+async function loadAdminStats() {
+  const grid = document.getElementById("adminStatsGrid");
+  const list = document.getElementById("adminUsersList");
+  if (!grid || !list) return;
+  grid.innerHTML = "<p>Loading platform stats...</p>";
+
+  const { data, error } = await db.rpc("get_admin_stats");
+  if (error) {
+    grid.innerHTML = `<p style="color:#dc3545;">Error: ${escapeHTML(error.message)}</p>`;
+    return;
+  }
+
+  grid.innerHTML = `
+    <div style="background:#f3f5f9;padding:12px;border-radius:10px;">
+      <small style="color:#718096;">Total Users</small>
+      <div style="font-size:22px;font-weight:800;color:#176b52;">${data.total_users || 0}</div>
+    </div>
+    <div style="background:#f3f5f9;padding:12px;border-radius:10px;">
+      <small style="color:#718096;">Active Shops</small>
+      <div style="font-size:22px;font-weight:800;color:#176b52;">${data.total_shops || 0}</div>
+    </div>
+    <div style="background:#f3f5f9;padding:12px;border-radius:10px;">
+      <small style="color:#718096;">Customers Added</small>
+      <div style="font-size:22px;font-weight:800;">${data.total_customers || 0}</div>
+    </div>
+    <div style="background:#f3f5f9;padding:12px;border-radius:10px;">
+      <small style="color:#718096;">Debts & Sales</small>
+      <div style="font-size:22px;font-weight:800;">${(data.total_debts || 0) + (data.total_sales || 0)}</div>
+    </div>
+  `;
+
+  const users = data.recent_users || [];
+  list.innerHTML = users.length ? users.map(u => `
+    <div style="border-bottom:1px solid #e5e9f0;padding:10px 0;">
+      <strong>${escapeHTML(u.shop_name || "No Shop Name Yet")}</strong><br>
+      <small style="color:#176b52;">${escapeHTML(u.email || "")}</small><br>
+      <small style="color:#718096;">
+        M-Pesa: ${escapeHTML(u.paybill_or_till || "Not set")} · Joined: ${new Date(u.created_at).toLocaleDateString()}
+      </small>
+    </div>
+  `).join("") : "<p>No users yet.</p>";
+}
+  
 </script>
 </body>
 </html>
