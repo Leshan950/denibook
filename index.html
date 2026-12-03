@@ -293,7 +293,7 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <nav class="tabs">
     <button class="tab active" data-page="home">🏠 Home</button>
     <button class="tab" data-page="customers">👥 Customers</button>
-    <button class="tab" data-page="debts">📋 Debts</button>
+    <button class="tab" data-page="support" style="background:#e6f4ef;color:#0f766e;font-weight:700;">💚 Support Leshan</button>
     <button class="tab" data-page="stock">📦 Stock</button>
     <button class="tab" data-page="sales">💰 Sales</button>
     <button class="tab" data-page="expenses">💸 Expenses</button>
@@ -535,6 +535,29 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:25px}
         <div id="expenseList"></div>
     </div>
 </section>
+  <!-- SUPPORT LESHAN -->
+<section class="page" id="support">
+  <div class="section" style="text-align:center;padding:20px 16px;">
+    <h3 style="margin:0 0 8px;font-size:21px;color:#0f766e;">💚 Support &amp; Promote Leshan</h3>
+    <p style="font-size:14px;color:#334155;line-height:1.5;margin:0 0 16px;">
+      <strong>Leshan’s DeniBook</strong> is <strong>100% FREE</strong> to help Kenyan shopkeepers, Mama Mboga, and market vendors grow their business.<br><br>
+      If this app helps your business and you feel like promoting Leshan (<strong>KSh 50, KSh 100, KSh 200</strong>, or any amount), you can send your support via <strong>M-Pesa Send Money</strong>:
+    </p>
+
+    <div style="background:#e6f4ef;border:2px solid #176b52;border-radius:16px;padding:16px;margin-bottom:14px;">
+      <small style="color:#176b52;font-weight:800;letter-spacing:0.5px;display:block;">M-PESA PHONE NUMBER (LESHAN)</small>
+      <div style="font-size:26px;font-weight:900;color:#101827;letter-spacing:1.5px;margin:6px 0;">07XXXXXXXX</div>
+      <button type="button" class="btn" onclick="copyLeshanNumber('07XXXXXXXX')" style="padding:12px 20px;font-size:15px;font-weight:800;">
+        📋 Copy M-Pesa Number
+      </button>
+    </div>
+
+    <div style="background:#f8fafc;border-radius:12px;padding:12px;font-size:13px;color:#475569;">
+      💡 <strong>How to send:</strong> Tap <em>Copy M-Pesa Number</em> above &rarr; Open <strong>M-Pesa</strong> &rarr; <strong>Send Money</strong> &rarr; Paste number &rarr; Enter amount &amp; PIN. Asante sana! 🇰🇪🙏
+    </div>
+  </div>
+</section>
+  
   <!-- DUKA RAHISI (EASY MODE) -->
 <section class="page" id="rahisi">
   <div class="section" style="padding:16px;">
@@ -1735,6 +1758,12 @@ async function saveRahisiDebt() {
   document.getElementById("rahisiActionBox").style.display = "none";
   if (typeof loadAllData === "function") await loadAllData();
   refreshRahisi();
+  }
+  function copyLeshanNumber(num) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(num);
+  }
+  notify("📋 Namba " + num + " imekopiwa! Fungua M-Pesa kutuma pongezi 🙏");
   }
   
   
