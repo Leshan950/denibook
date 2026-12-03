@@ -584,18 +584,22 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:25px}
     </div>
   </div>
 </section>
-
   <!-- DUKA RAHISI (EASY MODE) -->
 <section class="page" id="rahisi">
   <div class="section" style="padding:16px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
       <div>
         <h3 style="margin:0;font-size:20px;">⚡ Duka Rahisi</h3>
-        <small style="color:var(--muted);">Bonyeza kitufe kimoja · One-Tap Easy Mode</small>
+        <small id="rahisiSubtitle" style="color:var(--muted);">Bonyeza kitufe kimoja · One-Tap Easy Mode</small>
       </div>
-      <button type="button" class="btn btn-small" onclick="speakRahisiTotals()" style="background:#101827;padding:10px 12px;font-size:13px;">
-        🔊 Soma Hesabu
-      </button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" id="rahisiLangBtn" class="btn btn-small" onclick="toggleRahisiLang()" style="background:#176b52;padding:10px 10px;font-size:12px;">
+          🌐 English
+        </button>
+        <button type="button" id="rahisiSpeakBtn" class="btn btn-small" onclick="speakRahisiTotals()" style="background:#101827;padding:10px 12px;font-size:13px;">
+          🔊 Soma Hesabu
+        </button>
+      </div>
     </div>
 
     <div id="rahisiSummary" style="background:#e6f4ef;padding:12px;border-radius:12px;margin-bottom:14px;font-size:15px;font-weight:700;color:#101827;text-align:center;">
