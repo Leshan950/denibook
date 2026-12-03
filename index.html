@@ -297,7 +297,8 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:25px}
     <button class="tab" data-page="stock">📦 Stock</button>
     <button class="tab" data-page="sales">💰 Sales</button>
     <button class="tab" data-page="expenses">💸 Expenses</button>
-  <button class="tab" data-page="compare" onclick="loadMarketPrices()">🏷️ Compare</button>
+<button class="tab" data-page="rahisi" onclick="refreshRahisi()" style="background:#e6f4ef;color:#176b52;font-weight:800;">⚡ Duka Rahisi</button>
+  
   <button class="tab" id="adminTabBtn" data-page="admin" style="display:none;background:#101827;color:#fff;">👑 Admin</button>
   
 </nav>
@@ -534,36 +535,46 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:25px}
         <div id="expenseList"></div>
     </div>
 </section>
-  <!-- COMPARE PRICES -->
-<section class="page" id="compare">
-  <div class="section">
-    <h3>🏷️ Market &amp; Supermarket Price Search</h3>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
-      Search anything sold in Kenya (omena, fish, sukuma, sugar, soap) to check local market &amp; supermarket prices before pricing your item.
-    </p>
-
-    <div style="display:flex;gap:8px;margin-bottom:10px;">
-      <input type="text" id="compareSearch" placeholder="Type any item (e.g. Omena, Tilapia, Sugar)..." oninput="renderMarketPrices()" style="flex:1;" />
-      <button type="button" class="btn" onclick="searchLivePrice()">Search</button>
+  <!-- DUKA RAHISI (EASY MODE) -->
+<section class="page" id="rahisi">
+  <div class="section" style="padding:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <div>
+        <h3 style="margin:0;font-size:20px;">⚡ Duka Rahisi</h3>
+        <small style="color:var(--muted);">Bonyeza kitufe kimoja · One-Tap Easy Mode</small>
+      </div>
+      <button type="button" class="btn btn-small" onclick="speakRahisiTotals()" style="background:#101827;padding:10px 12px;font-size:13px;">
+        🔊 Soma Hesabu
+      </button>
     </div>
 
-    <div id="liveSearchBanner" style="margin-bottom:12px;"></div>
+    <div id="rahisiSummary" style="background:#e6f4ef;padding:12px;border-radius:12px;margin-bottom:14px;font-size:15px;font-weight:700;color:#101827;text-align:center;">
+      Inapakia hesabu...
+    </div>
 
-    <form id="marketPriceForm" style="background:#f8fafc;padding:12px;border-radius:12px;margin-bottom:14px;">
-      <strong style="display:block;margin-bottom:8px;font-size:14px;">+ Record Today's Market / Shop Price</strong>
-      <input type="text" id="mpItemName" placeholder="Item name (e.g. Omena 1kg, Tilapia, Sugar 2kg)" required style="margin-bottom:8px;" />
-      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px;">
-        <input type="number" id="mpLocal" placeholder="Local Market / Shop KSh" min="0" step="any" />
-        <input type="number" id="mpNaivas" placeholder="Naivas KSh" min="0" step="any" />
-        <input type="number" id="mpQuickmart" placeholder="Quickmart KSh" min="0" step="any" />
-        <input type="number" id="mpCarrefour" placeholder="Carrefour KSh" min="0" step="any" />
-      </div>
-      <button type="submit" class="btn" style="width:100%;">Save Price to DeniBook</button>
-    </form>
+    <!-- 3 GIANT BUTTONS -->
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px;">
+      <button type="button" onclick="openRahisiBox('sale')" style="background:#176b52;color:#fff;border:none;border-radius:16px;padding:18px;font-size:18px;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 6px 16px rgba(23,107,82,0.25);">
+        💰 NIMEUZA (Cash Sale)
+        <span style="display:block;font-size:13px;font-weight:500;opacity:0.9;margin-top:4px;">Rekodi pesa uliyolipa papo hapo</span>
+      </button>
 
-    <div id="marketPricesList"></div>
+      <button type="button" onclick="openRahisiBox('debt')" style="background:#d97706;color:#fff;border:none;border-radius:16px;padding:18px;font-size:18px;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 6px 16px rgba(217,119,6,0.25);">
+        📒 NIMEMKOPESHA (Give Deni)
+        <span style="display:block;font-size:13px;font-weight:500;opacity:0.9;margin-top:4px;">Andika mteja aliyechukua kwa mkopo</span>
+      </button>
+
+      <button type="button" onclick="openRahisiBox('pay')" style="background:#1d4ed8;color:#fff;border:none;border-radius:16px;padding:18px;font-size:18px;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 6px 16px rgba(29,78,216,0.25);">
+        ✅ AMELIPA DENI (Receive Payment)
+        <span style="display:block;font-size:13px;font-weight:500;opacity:0.9;margin-top:4px;">Punguza au maliza deni la mteja</span>
+      </button>
+    </div>
+
+    <!-- SIMPLE ACTION BOX -->
+    <div id="rahisiActionBox" style="display:none;background:#f8fafc;border:2px solid #cbd5e1;border-radius:16px;padding:16px;"></div>
   </div>
 </section>
+  
   
 <!-- ADMIN -->
 <section class="page" id="admin">
@@ -1569,122 +1580,163 @@ async function loadAdminStats() {
   `).join("") : "<p>No users yet.</p>";
 }
 
-  let marketPrices = [];
-
-function searchLivePrice() {
-  const q = (document.getElementById("compareSearch")?.value || "").trim();
-  if (!q) {
-    notify("Type an item name first (e.g. Omena, Tilapia, Sugar)");
-    return;
-  }
-  renderMarketPrices();
-  const url = "https://google.com" + encodeURIComponent(q + " price in Kenya KSh");
-  window.location.href = url;
+function refreshRahisi() {
+  const box = document.getElementById("rahisiSummary");
+  if (!box) return;
+  const totalSales = (typeof sales !== "undefined" ? sales : []).reduce((s, x) => s + Number(x.total || (Number(x.qty || 1) * Number(x.price || 0))), 0);
+  const totalUnpaid = (typeof debts !== "undefined" ? debts : []).reduce((s, d) => {
+    const rem = Number(d.amount || 0) - Number(d.paid || 0);
+    return s + (rem > 0 ? rem : 0);
+  }, 0);
+  box.innerHTML =
+    "💰 Mauzo (Sales): <span style='color:#176b52;'>" + money(totalSales) + "</span> &nbsp;|&nbsp; " +
+    "📒 Madeni (Deni): <span style='color:#b45309;'>" + money(totalUnpaid) + "</span>";
 }
 
-async function loadMarketPrices() {
-  const list = document.getElementById("marketPricesList");
-  if (list) list.innerHTML = "<p>Loading market & supermarket prices...</p>";
-  const { data, error } = await db.from("market_prices").select("*").order("item_name", { ascending: true });
-  if (error) {
-    if (list) list.innerHTML = '<p style="color:#dc3545;">' + escapeHTML(error.message) + "</p>";
-    return;
+function speakRahisiTotals() {
+  const totalSales = (typeof sales !== "undefined" ? sales : []).reduce((s, x) => s + Number(x.total || (Number(x.qty || 1) * Number(x.price || 0))), 0);
+  const totalUnpaid = (typeof debts !== "undefined" ? debts : []).reduce((s, d) => {
+    const rem = Number(d.amount || 0) - Number(d.paid || 0);
+    return s + (rem > 0 ? rem : 0);
+  }, 0);
+  const msg = "Habari. Jumla ya mauzo yako ni shilingi " + Math.round(totalSales) + ". Na madeni yote unayodai ni shilingi " + Math.round(totalUnpaid) + ".";
+  notify(msg);
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(msg);
+    utter.rate = 0.95;
+    window.speechSynthesis.speak(utter);
   }
-  marketPrices = data || [];
-  renderMarketPrices();
 }
 
-function renderMarketPrices() {
-  const list = document.getElementById("marketPricesList");
-  const banner = document.getElementById("liveSearchBanner");
-  if (!list) return;
+function openRahisiBox(mode) {
+  const box = document.getElementById("rahisiActionBox");
+  if (!box) return;
+  box.style.display = "block";
 
-  const rawQ = (document.getElementById("compareSearch")?.value || "").trim();
-  const q = rawQ.toLowerCase();
-
-  if (banner) {
-    if (rawQ) {
-      const liveUrl = "https://google.com" + encodeURIComponent(rawQ + " price in Kenya KSh");
-      banner.innerHTML =
-        '<div style="background:#e6f4ef;padding:10px 12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-          '<span style="font-size:13px;color:#101827;">Check live Kenya price for <strong>' + escapeHTML(rawQ) + '</strong></span>' +
-          '<a href="' + liveUrl + '" target="_blank" rel="noopener" class="btn btn-small" style="text-decoration:none;white-space:nowrap;">Live Google 🔍</a>' +
-        "</div>";
-    } else {
-      banner.innerHTML = "";
+  if (mode === "sale") {
+    box.innerHTML =
+      '<h4 style="margin:0 0 10px;font-size:17px;color:#176b52;">💰 Rekodi Mauzo (Cash Sale)</h4>' +
+      '<label style="font-size:14px;font-weight:700;">Umeuza nini? (Bidhaa)</label>' +
+      '<input type="text" id="rahisiSaleItem" placeholder="Mfano: Sukari, Omena, Nyanya..." style="font-size:16px;padding:12px;margin:6px 0 12px;" />' +
+      '<label style="font-size:14px;font-weight:700;">Pesa ngapi? (KSh)</label>' +
+      '<input type="number" id="rahisiSaleAmount" placeholder="Mfano: 200" min="1" step="any" style="font-size:18px;padding:12px;margin:6px 0 14px;" />' +
+      '<button type="button" class="btn" onclick="saveRahisiSale()" style="width:100%;padding:14px;font-size:17px;font-weight:800;">✅ HIFADHI MAUZO (SAVE)</button>';
+  } else if (mode === "debt") {
+    const custList = typeof customers !== "undefined" ? customers : [];
+    const options = custList.map(c => '<option value="' + escapeHTML(c.id) + '">' + escapeHTML(c.name) + "</option>").join("");
+    box.innerHTML =
+      '<h4 style="margin:0 0 10px;font-size:17px;color:#d97706;">📒 Andika Deni Jipya (Give Deni)</h4>' +
+      '<label style="font-size:14px;font-weight:700;">Chagua Mteja aliye na akaunti:</label>' +
+      '<select id="rahisiDebtCust" style="font-size:16px;padding:12px;margin:6px 0 10px;">' +
+        '<option value="">-- Chagua Mteja --</option>' + options +
+      "</select>" +
+      '<label style="font-size:14px;font-weight:700;">Au andika jina la mteja mpya:</label>' +
+      '<input type="text" id="rahisiNewCustName" placeholder="Jina la mteja mpya (hiari)" style="font-size:16px;padding:12px;margin:6px 0 10px;" />' +
+      '<input type="tel" id="rahisiNewCustPhone" placeholder="Namba ya simu mfano 0712345678" style="font-size:16px;padding:12px;margin:0 0 10px;" />' +
+      '<label style="font-size:14px;font-weight:700;">Amechukua nini?</label>' +
+      '<input type="text" id="rahisiDebtItem" placeholder="Mfano: Unga, Mafuta, Mkate" style="font-size:16px;padding:12px;margin:6px 0 10px;" />' +
+      '<label style="font-size:14px;font-weight:700;">Kiasi cha deni (KSh):</label>' +
+      '<input type="number" id="rahisiDebtAmount" placeholder="Mfano: 350" min="1" step="any" style="font-size:18px;padding:12px;margin:6px 0 14px;" />' +
+      '<button type="button" class="btn" onclick="saveRahisiDebt()" style="width:100%;padding:14px;font-size:17px;font-weight:800;background:#d97706;">📒 HIFADHI DENI (SAVE)</button>';
+  } else if (mode === "pay") {
+    const unpaid = (typeof debts !== "undefined" ? debts : []).filter(d => (Number(d.amount || 0) - Number(d.paid || 0)) > 0);
+    if (!unpaid.length) {
+      box.innerHTML = '<div class="empty" style="font-size:16px;">🎉 Hongera! Hakuna mteja mwenye deni kwa sasa.</div>';
+      return;
     }
+    box.innerHTML =
+      '<h4 style="margin:0 0 10px;font-size:17px;color:#1d4ed8;">✅ Bonyeza Mteja Aliyelipa:</h4>' +
+      unpaid.map(d => {
+        const rem = Number(d.amount || 0) - Number(d.paid || 0);
+        return (
+          '<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:12px;border-radius:12px;margin-bottom:8px;border:1px solid #cbd5e1;">' +
+            '<div><strong style="font-size:16px;">' + escapeHTML(d.customer_name || "Mteja") + '</strong><br>' +
+            '<small style="color:#b45309;font-weight:700;">Deni: ' + money(rem) + " (" + escapeHTML(d.item || "") + ")</small></div>" +
+            '<button type="button" class="btn" onclick="payDebt(\'' + escapeHTML(d.id) + '\')" style="background:#1d4ed8;padding:10px 14px;font-size:15px;">+ Lipa</button>' +
+          "</div>"
+        );
+      }).join("");
   }
-
-  const filtered = q ? marketPrices.filter(m => (m.item_name || "").toLowerCase().includes(q)) : marketPrices;
-
-  if (!filtered.length) {
-    list.innerHTML = '<div class="empty">No saved price for "' + escapeHTML(rawQ) + '" yet. Tap <strong>Live Google 🔍</strong> above or add its price below!</div>';
-    return;
-  }
-
-  list.innerHTML = filtered.map(m => {
-    const prices = [
-      Number(m.local_market_price),
-      Number(m.naivas_price),
-      Number(m.quickmart_price),
-      Number(m.carrefour_price)
-    ].filter(p => p > 0);
-    const lowest = prices.length ? Math.min(...prices) : 0;
-    const highest = prices.length ? Math.max(...prices) : 0;
-    const searchUrl = "https://google.com" + encodeURIComponent(m.item_name + " price in Kenya KSh");
-
-    return (
-      '<div class="item-card" style="flex-direction:column;align-items:stretch;gap:8px;">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-          "<strong>" + escapeHTML(m.item_name) + "</strong>" +
-          '<a href="' + searchUrl + '" target="_blank" rel="noopener" style="font-size:12px;color:#176b52;font-weight:700;text-decoration:none;">Check Live 🔍</a>' +
-        "</div>" +
-        '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;text-align:center;font-size:12px;">' +
-          '<div style="background:#e6f4ef;padding:8px;border-radius:8px;">' +
-            '<span style="color:#176b52;display:block;font-weight:600;">Local Market / Shop</span>' +
-            "<strong>" + (Number(m.local_market_price) > 0 ? money(m.local_market_price) : "-") + "</strong>" +
-          "</div>" +
-          '<div style="background:#f3f5f9;padding:8px;border-radius:8px;">' +
-            '<span style="color:#718096;display:block;">Naivas</span>' +
-            "<strong>" + (Number(m.naivas_price) > 0 ? money(m.naivas_price) : "-") + "</strong>" +
-          "</div>" +
-          '<div style="background:#f3f5f9;padding:8px;border-radius:8px;">' +
-            '<span style="color:#718096;display:block;">Quickmart</span>' +
-            "<strong>" + (Number(m.quickmart_price) > 0 ? money(m.quickmart_price) : "-") + "</strong>" +
-          "</div>" +
-          '<div style="background:#f3f5f9;padding:8px;border-radius:8px;">' +
-            '<span style="color:#718096;display:block;">Carrefour</span>' +
-            "<strong>" + (Number(m.carrefour_price) > 0 ? money(m.carrefour_price) : "-") + "</strong>" +
-          "</div>" +
-        "</div>" +
-        (lowest > 0
-          ? '<small style="color:#176b52;font-weight:600;">💡 Market range: ' + money(lowest) + " – " + money(highest) + "</small>"
-          : "") +
-      "</div>"
-    );
-  }).join("");
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-document.getElementById("marketPriceForm")?.addEventListener("submit", async e => {
-  e.preventDefault();
-  const item_name = document.getElementById("mpItemName").value.trim();
-  const local_market_price = Number(document.getElementById("mpLocal").value) || 0;
-  const naivas_price = Number(document.getElementById("mpNaivas").value) || 0;
-  const quickmart_price = Number(document.getElementById("mpQuickmart").value) || 0;
-  const carrefour_price = Number(document.getElementById("mpCarrefour").value) || 0;
-  if (!item_name) return;
-
-  const { error } = await db.from("market_prices").insert([
-    { item_name, local_market_price, naivas_price, quickmart_price, carrefour_price }
-  ]);
+async function saveRahisiSale() {
+  const item = (document.getElementById("rahisiSaleItem")?.value || "").trim() || "Mauzo ya Duka";
+  const total = Number(document.getElementById("rahisiSaleAmount")?.value || 0);
+  if (total <= 0) {
+    notify("Weka kiasi cha pesa (KSh)");
+    return;
+  }
+  const { error } = await db.from("sales").insert([{
+    user_id: currentUser.id,
+    product_name: item,
+    qty: 1,
+    price: total,
+    buy_price: 0,
+    total: total
+  }]);
   if (error) {
     notify(error.message);
     return;
   }
-  e.target.reset();
-  notify("Market price saved!");
-  loadMarketPrices();
-});
+  notify("✅ Mauzo ya " + money(total) + " yamehifadhiwa!");
+  document.getElementById("rahisiActionBox").style.display = "none";
+  if (typeof loadAllData === "function") await loadAllData();
+  refreshRahisi();
+}
+
+async function saveRahisiDebt() {
+  let customerId = document.getElementById("rahisiDebtCust")?.value || "";
+  const newName = (document.getElementById("rahisiNewCustName")?.value || "").trim();
+  const newPhone = (document.getElementById("rahisiNewCustPhone")?.value || "").trim();
+  const item = (document.getElementById("rahisiDebtItem")?.value || "").trim() || "Bidhaa za mkopo";
+  const amount = Number(document.getElementById("rahisiDebtAmount")?.value || 0);
+
+  if (amount <= 0) {
+    notify("Weka kiasi cha deni (KSh)");
+    return;
+  }
+
+  let customerName = "";
+  if (newName) {
+    const { data: created, error: cErr } = await db.from("customers").insert([{
+      user_id: currentUser.id,
+      name: newName,
+      phone: newPhone
+    }]).select().single();
+    if (cErr) {
+      notify(cErr.message);
+      return;
+    }
+    customerId = created.id;
+    customerName = created.name;
+  } else if (customerId) {
+    const found = (typeof customers !== "undefined" ? customers : []).find(c => String(c.id) === String(customerId));
+    customerName = found ? found.name : "Mteja";
+  } else {
+    notify("Chagua mteja au andika jina la mteja mpya");
+    return;
+  }
+
+  const { error } = await db.from("debts").insert([{
+    user_id: currentUser.id,
+    customer_id: customerId,
+    customer_name: customerName,
+    item: item,
+    amount: amount,
+    paid: 0
+  }]);
+  if (error) {
+    notify(error.message);
+    return;
+  }
+  notify("📒 Deni la " + customerName + " (" + money(amount) + ") limehifadhiwa!");
+  document.getElementById("rahisiActionBox").style.display = "none";
+  if (typeof loadAllData === "function") await loadAllData();
+  refreshRahisi();
+  }
+  
   
 </script>
 </body>
