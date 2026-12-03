@@ -236,6 +236,7 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:25px}
             <div class="field">
                 <label>Password</label>
                 <input type="password" id="authPassword" placeholder="Enter password" minlength="6" required>
+                <div style="text-align:right;margin-top:6px;"><a href="#" onclick="sendReset();return false;" style="font-size:13px;color:#176b52;font-weight:700;text-decoration:none;">Forgot password?</a></div>
             </div>
 
             <div class="auth-actions">
@@ -1198,7 +1199,26 @@ function renderAll() {
 ===================================== */
 
 checkSession();
+async function sendReset() {
+  const email = document.getElementById("authEmail").value.trim();
+  if (!email) return notify("Enter your email address first, then tap Forgot password.");
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://leshan950.github.io/denibook/"
+  });
+  if (error) return notify(error.message);
+  notify("Password reset link sent to " + email + "! Check your inbox.");
+}
 
+db.auth.onAuthStateChange(async (event) => {
+  if (event === "PASSWORD_RECOVERY") {
+    const newPassword = prompt("Enter your new password (at least 6 characters):");
+    if (newPassword && newPassword.length >= 6) {
+      const { error } = await db.auth.updateUser({ password: newPassword });
+      notify(error ? error.message : "Password updated! You are logged in.");
+    }
+  }
+});
+    
 </script>
 </body>
 </html>
