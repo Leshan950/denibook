@@ -986,7 +986,8 @@ function renderCustomers() {
 
     select.innerHTML = '<option value="">Choose customer</option>' +
         customers.map(c => `
-            <option value="\( {escapeHTML(c.id)}"> \){escapeHTML(c.name)}</option>
+            <option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>
+
         `).join("");
 
     if (customers.some(c => String(c.id) === previous)) {
