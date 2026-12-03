@@ -1034,39 +1034,39 @@ function buildMpesaInstructions() {
     return `Pay via M-Pesa: ${number}`;
 }
 
+
 function buildReminderMessage(customerName, item, remaining, forWhatsApp) {
-    const shopName = shopProfile?.shop_name || "our shop";
-    const balanceStr = money(remaining);
-    const mpesa = buildMpesaInstructions();
+  const shopName = shopProfile?.shop_name || "our shop";
+  const balanceStr = money(remaining);
+  const mpesa = buildMpesaInstructions();
 
-    if (forWhatsApp) {
-        return `Habari \( {customerName}, this is a friendly reminder from * \){shopName}*.\n\n` +
-            `You took: *${item}*\n` +
-            `Remaining balance: *${balanceStr}*\n\n` +
-            `Please pay via M-Pesa:\n${mpesa}\n\n` +
-            `Asante! 🙏`;
-    }
+  if (forWhatsApp) {
+    return `Habari ${customerName}, this is a friendly reminder from *${shopName}*.\n\n` +
+      `You took: *${item}*\n` +
+      `Remaining balance: *${balanceStr}*\n\n` +
+      `Please pay via M-Pesa:\n${mpesa}\n\n` +
+      `Asante! 🙏`;
+  }
 
-    // SMS version (plain text)
-    return `Habari ${customerName}, reminder from ${shopName}.\n` +
-        `You took: ${item}\n` +
-        `Balance: ${balanceStr}\n` +
-        `Pay via M-Pesa:\n${mpesa}\n` +
-        `Asante!`;
+  return `Habari ${customerName}, reminder from ${shopName}.\n` +
+    `You took: ${item}\n` +
+    `Balance: ${balanceStr}\n` +
+    `Pay via M-Pesa:\n${mpesa}\n` +
+    `Asante!`;
 }
 
 function sendWhatsAppReminder(customerName, item, remaining, waNumber) {
-    const message = buildReminderMessage(customerName, item, remaining, true);
-    const url = `https://wa.me/\( {waNumber}?text= \){encodeURIComponent(message)}`;
-    window.open(url, "_blank");
+  const message = buildReminderMessage(customerName, item, remaining, true);
+  const url = `https://wa.me{waNumber}?text=${encodeURIComponent(message)}`;
+  window.location.href = url;
 }
 
 function sendSMSReminder(customerName, item, remaining, waNumber) {
-    const message = buildReminderMessage(customerName, item, remaining, false);
-    const url = `sms:+\( {waNumber}?body= \){encodeURIComponent(message)}`;
-    window.location.href = url;
+  const message = buildReminderMessage(customerName, item, remaining, false);
+  const url = `sms:${waNumber}?body=${encodeURIComponent(message)}`;
+  window.location.href = url;
 }
-
+    
 document.getElementById("debtForm").addEventListener("submit", async e => {
     e.preventDefault();
     const form = e.target;
