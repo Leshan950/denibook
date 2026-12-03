@@ -1058,7 +1058,7 @@ function buildReminderMessage(customerName, item, remaining, forWhatsApp) {
 
 function sendWhatsAppReminder(customerName, item, remaining, waNumber) {
   const message = buildReminderMessage(customerName, item, remaining, true);
-  const url = `https://wa.me{waNumber}?text=${encodeURIComponent(message)}`;
+  const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
   window.location.href = url;
 }
 
