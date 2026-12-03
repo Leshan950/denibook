@@ -1276,7 +1276,8 @@ function renderProducts() {
     select.innerHTML = '<option value="">Choose product</option>' +
         products.map(p => `
             <option value="${escapeHTML(p.id)}" ${Number(p.qty)<=0 ? "disabled":""}>
-                \( {escapeHTML(p.name)} ( \){Number(p.qty)} available)
+                ${escapeHTML(p.name)} (${Number(p.qty)} available)
+  
             </option>
         `).join("");
 
