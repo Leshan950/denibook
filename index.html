@@ -537,26 +537,34 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:25px}
   <!-- COMPARE PRICES -->
 <section class="page" id="compare">
   <div class="section">
-    <h3>🏷️ Compare Supermarket Prices</h3>
+    <h3>🏷️ Market &amp; Supermarket Price Search</h3>
     <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
-      Compare your shop price with Naivas, Quickmart &amp; Carrefour, or add updated shelf prices.
+      Search anything sold in Kenya (omena, fish, sukuma, sugar, soap) to check local market &amp; supermarket prices before pricing your item.
     </p>
-    <input type="text" id="compareSearch" placeholder="Search item (e.g. Sugar, Maize Meal, Oil)..." oninput="renderMarketPrices()" style="margin-bottom:12px;" />
+
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <input type="text" id="compareSearch" placeholder="Type any item (e.g. Omena, Tilapia, Sugar)..." oninput="renderMarketPrices()" style="flex:1;" />
+      <button type="button" class="btn" onclick="searchLivePrice()">Search</button>
+    </div>
+
+    <div id="liveSearchBanner" style="margin-bottom:12px;"></div>
 
     <form id="marketPriceForm" style="background:#f8fafc;padding:12px;border-radius:12px;margin-bottom:14px;">
-      <strong style="display:block;margin-bottom:8px;font-size:14px;">+ Add / Update Benchmark Item</strong>
-      <input type="text" id="mpItemName" placeholder="Item name (e.g. Sugar 2kg Kabras)" required style="margin-bottom:8px;" />
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px;">
+      <strong style="display:block;margin-bottom:8px;font-size:14px;">+ Record Today's Market / Shop Price</strong>
+      <input type="text" id="mpItemName" placeholder="Item name (e.g. Omena 1kg, Tilapia, Sugar 2kg)" required style="margin-bottom:8px;" />
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px;">
+        <input type="number" id="mpLocal" placeholder="Local Market / Shop KSh" min="0" step="any" />
         <input type="number" id="mpNaivas" placeholder="Naivas KSh" min="0" step="any" />
-        <input type="number" id="mpQuickmart" placeholder="Quickmart" min="0" step="any" />
-        <input type="number" id="mpCarrefour" placeholder="Carrefour" min="0" step="any" />
+        <input type="number" id="mpQuickmart" placeholder="Quickmart KSh" min="0" step="any" />
+        <input type="number" id="mpCarrefour" placeholder="Carrefour KSh" min="0" step="any" />
       </div>
-      <button type="submit" class="btn" style="width:100%;">Save Benchmark Price</button>
+      <button type="submit" class="btn" style="width:100%;">Save Price to DeniBook</button>
     </form>
 
     <div id="marketPricesList"></div>
   </div>
 </section>
+  
 <!-- ADMIN -->
 <section class="page" id="admin">
   <div class="section">
@@ -1560,14 +1568,26 @@ async function loadAdminStats() {
     </div>
   `).join("") : "<p>No users yet.</p>";
 }
+
   let marketPrices = [];
+
+function searchLivePrice() {
+  const q = (document.getElementById("compareSearch")?.value || "").trim();
+  if (!q) {
+    notify("Type an item name first (e.g. Omena, Tilapia, Sugar)");
+    return;
+  }
+  renderMarketPrices();
+  const url = "https://google.com" + encodeURIComponent(q + " price in Kenya KSh");
+  window.location.href = url;
+}
 
 async function loadMarketPrices() {
   const list = document.getElementById("marketPricesList");
-  if (list) list.innerHTML = "<p>Loading supermarket prices...</p>";
+  if (list) list.innerHTML = "<p>Loading market & supermarket prices...</p>";
   const { data, error } = await db.from("market_prices").select("*").order("item_name", { ascending: true });
   if (error) {
-    if (list) list.innerHTML = `<p style="color:#dc3545;">${escapeHTML(error.message)}</p>`;
+    if (list) list.innerHTML = '<p style="color:#dc3545;">' + escapeHTML(error.message) + "</p>";
     return;
   }
   marketPrices = data || [];
@@ -1576,63 +1596,93 @@ async function loadMarketPrices() {
 
 function renderMarketPrices() {
   const list = document.getElementById("marketPricesList");
+  const banner = document.getElementById("liveSearchBanner");
   if (!list) return;
-  const q = (document.getElementById("compareSearch")?.value || "").trim().toLowerCase();
+
+  const rawQ = (document.getElementById("compareSearch")?.value || "").trim();
+  const q = rawQ.toLowerCase();
+
+  if (banner) {
+    if (rawQ) {
+      const liveUrl = "https://google.com" + encodeURIComponent(rawQ + " price in Kenya KSh");
+      banner.innerHTML =
+        '<div style="background:#e6f4ef;padding:10px 12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<span style="font-size:13px;color:#101827;">Check live Kenya price for <strong>' + escapeHTML(rawQ) + '</strong></span>' +
+          '<a href="' + liveUrl + '" target="_blank" rel="noopener" class="btn btn-small" style="text-decoration:none;white-space:nowrap;">Live Google 🔍</a>' +
+        "</div>";
+    } else {
+      banner.innerHTML = "";
+    }
+  }
+
   const filtered = q ? marketPrices.filter(m => (m.item_name || "").toLowerCase().includes(q)) : marketPrices;
 
   if (!filtered.length) {
-    list.innerHTML = `<div class="empty">No matching items found. Add one above!</div>`;
+    list.innerHTML = '<div class="empty">No saved price for "' + escapeHTML(rawQ) + '" yet. Tap <strong>Live Google 🔍</strong> above or add its price below!</div>';
     return;
   }
 
   list.innerHTML = filtered.map(m => {
-    const prices = [Number(m.naivas_price), Number(m.quickmart_price), Number(m.carrefour_price)].filter(p => p > 0);
+    const prices = [
+      Number(m.local_market_price),
+      Number(m.naivas_price),
+      Number(m.quickmart_price),
+      Number(m.carrefour_price)
+    ].filter(p => p > 0);
     const lowest = prices.length ? Math.min(...prices) : 0;
-    const searchUrl = `https://google.com{encodeURIComponent(m.item_name + " price Kenya Naivas Quickmart")}`;
+    const highest = prices.length ? Math.max(...prices) : 0;
+    const searchUrl = "https://google.com" + encodeURIComponent(m.item_name + " price in Kenya KSh");
 
-    return `
-      <div class="item-card" style="flex-direction:column;align-items:stretch;gap:8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong>${escapeHTML(m.item_name)}</strong>
-          <a href="${searchUrl}" target="_blank" rel="noopener" style="font-size:12px;color:#176b52;font-weight:700;text-decoration:none;">
-            Check Live 🔍
-          </a>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:12px;">
-          <div style="background:#f3f5f9;padding:8px;border-radius:8px;">
-            <span style="color:#718096;display:block;">Naivas</span>
-            <strong>${Number(m.naivas_price) > 0 ? money(m.naivas_price) : "-"}</strong>
-          </div>
-          <div style="background:#f3f5f9;padding:8px;border-radius:8px;">
-            <span style="color:#718096;display:block;">Quickmart</span>
-            <strong>${Number(m.quickmart_price) > 0 ? money(m.quickmart_price) : "-"}</strong>
-          </div>
-          <div style="background:#f3f5f9;padding:8px;border-radius:8px;">
-            <span style="color:#718096;display:block;">Carrefour</span>
-            <strong>${Number(m.carrefour_price) > 0 ? money(m.carrefour_price) : "-"}</strong>
-          </div>
-        </div>
-        ${lowest > 0 ? `<small style="color:#176b52;font-weight:600;">💡 Beat ${money(lowest)} to offer a better deal than major supermarkets!</small>` : ""}
-      </div>
-    `;
+    return (
+      '<div class="item-card" style="flex-direction:column;align-items:stretch;gap:8px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          "<strong>" + escapeHTML(m.item_name) + "</strong>" +
+          '<a href="' + searchUrl + '" target="_blank" rel="noopener" style="font-size:12px;color:#176b52;font-weight:700;text-decoration:none;">Check Live 🔍</a>' +
+        "</div>" +
+        '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;text-align:center;font-size:12px;">' +
+          '<div style="background:#e6f4ef;padding:8px;border-radius:8px;">' +
+            '<span style="color:#176b52;display:block;font-weight:600;">Local Market / Shop</span>' +
+            "<strong>" + (Number(m.local_market_price) > 0 ? money(m.local_market_price) : "-") + "</strong>" +
+          "</div>" +
+          '<div style="background:#f3f5f9;padding:8px;border-radius:8px;">' +
+            '<span style="color:#718096;display:block;">Naivas</span>' +
+            "<strong>" + (Number(m.naivas_price) > 0 ? money(m.naivas_price) : "-") + "</strong>" +
+          "</div>" +
+          '<div style="background:#f3f5f9;padding:8px;border-radius:8px;">' +
+            '<span style="color:#718096;display:block;">Quickmart</span>' +
+            "<strong>" + (Number(m.quickmart_price) > 0 ? money(m.quickmart_price) : "-") + "</strong>" +
+          "</div>" +
+          '<div style="background:#f3f5f9;padding:8px;border-radius:8px;">' +
+            '<span style="color:#718096;display:block;">Carrefour</span>' +
+            "<strong>" + (Number(m.carrefour_price) > 0 ? money(m.carrefour_price) : "-") + "</strong>" +
+          "</div>" +
+        "</div>" +
+        (lowest > 0
+          ? '<small style="color:#176b52;font-weight:600;">💡 Market range: ' + money(lowest) + " – " + money(highest) + "</small>"
+          : "") +
+      "</div>"
+    );
   }).join("");
 }
 
 document.getElementById("marketPriceForm")?.addEventListener("submit", async e => {
   e.preventDefault();
   const item_name = document.getElementById("mpItemName").value.trim();
+  const local_market_price = Number(document.getElementById("mpLocal").value) || 0;
   const naivas_price = Number(document.getElementById("mpNaivas").value) || 0;
   const quickmart_price = Number(document.getElementById("mpQuickmart").value) || 0;
   const carrefour_price = Number(document.getElementById("mpCarrefour").value) || 0;
   if (!item_name) return;
 
-  const { error } = await db.from("market_prices").insert([{ item_name, naivas_price, quickmart_price, carrefour_price }]);
+  const { error } = await db.from("market_prices").insert([
+    { item_name, local_market_price, naivas_price, quickmart_price, carrefour_price }
+  ]);
   if (error) {
     notify(error.message);
     return;
   }
   e.target.reset();
-  notify("Benchmark price saved!");
+  notify("Market price saved!");
   loadMarketPrices();
 });
   
