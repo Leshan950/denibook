@@ -811,10 +811,11 @@ function renderProfileSummary() {
     const type = shopProfile.payment_type || "—";
     const number = shopProfile.paybill_or_till || "—";
     const account = shopProfile.account_number ? ` · Account: ${escapeHTML(shopProfile.account_number)}` : "";
-    el.innerHTML = `
-        <strong>${escapeHTML(shopProfile.shop_name)}</strong><br>
-        ${escapeHTML(type)}: \( {escapeHTML(number)} \){account}
-    `;
+      el.innerHTML = `
+    <strong>${escapeHTML(shopProfile.shop_name)}</strong><br>
+    ${escapeHTML(type)}: <strong>${escapeHTML(number)}</strong>${account}
+  `;
+
 }
 
 function populateProfileForm() {
@@ -1160,25 +1161,26 @@ function renderDebts() {
             const canRemind = !fullyPaid && waNumber;
 
             let actionButtons = "";
-            if (!fullyPaid) {
-                actionButtons = `
-                    <div class="debt-actions">
-                        <button class="btn btn-small" onclick="payDebt('${escapeHTML(d.id)}')">
-                            + Pay
-                        </button>
-                        ${canRemind ? `
-                            <button class="btn btn-small btn-whatsapp"
-                                onclick="sendWhatsAppReminder('\( {escapeHTML(d.customer_name || "")}', ' \){escapeHTML(d.item || "")}', \( {balance}, ' \){waNumber}')">
-                                WhatsApp
-                            </button>
-                            <button class="btn btn-small btn-sms"
-                                onclick="sendSMSReminder('\( {escapeHTML(d.customer_name || "")}', ' \){escapeHTML(d.item || "")}', \( {balance}, ' \){waNumber}')">
-                                SMS
-                            </button>
-                        ` : (!fullyPaid && !waNumber ? '<small style="color:var(--muted)">No phone</small>' : "")}
-                    </div>
-                `;
-            }
+                if (!fullyPaid) {
+      actionButtons = `
+        <div class="debt-actions">
+          <button class="btn btn-small" onclick="payDebt('${escapeHTML(d.id)}')">
+            + Pay
+          </button>
+          ${canRemind ? `
+            <button class="btn btn-small btn-whatsapp"
+              onclick="sendWhatsAppReminder('${escapeHTML(d.customer_name || "")}', '${escapeHTML(d.item || "")}', ${balance}, '${escapeHTML(waNumber)}')">
+              WhatsApp
+            </button>
+            <button class="btn btn-small btn-sms"
+              onclick="sendSMSReminder('${escapeHTML(d.customer_name || "")}', '${escapeHTML(d.item || "")}', ${balance}, '${escapeHTML(waNumber)}')">
+              SMS
+            </button>
+          ` : (!fullyPaid && !waNumber ? `<small style="color:var(--muted)">No phone</small>` : "")}
+        </div>
+      `;
+                }
+            
 
             return `
                 <div class="list-item">
