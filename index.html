@@ -1630,6 +1630,22 @@ async function loadAdminStats() {
   `).join("") : "<p>No users yet.</p>";
 }
 
+let rahisiLang = "sw";
+
+function toggleRahisiLang() {
+  rahisiLang = rahisiLang === "sw" ? "en" : "sw";
+  const langBtn = document.getElementById("rahisiLangBtn");
+  const speakBtn = document.getElementById("rahisiSpeakBtn");
+  const sub = document.getElementById("rahisiSubtitle");
+
+  if (langBtn) langBtn.textContent = rahisiLang === "sw" ? "🌐 English" : "🌐 Kiswahili";
+  if (speakBtn) speakBtn.textContent = rahisiLang === "sw" ? "🔊 Soma Hesabu" : "🔊 Read Totals";
+  if (sub) sub.textContent = rahisiLang === "sw" ? "Bonyeza kitufe kimoja · Easy Mode" : "One-Tap Easy Business Mode";
+
+  refreshRahisi();
+  notify(rahisiLang === "sw" ? "Lugha: Kiswahili" : "Language: English");
+}
+
 function refreshRahisi() {
   const box = document.getElementById("rahisiSummary");
   if (!box) return;
@@ -1638,9 +1654,16 @@ function refreshRahisi() {
     const rem = Number(d.amount || 0) - Number(d.paid || 0);
     return s + (rem > 0 ? rem : 0);
   }, 0);
-  box.innerHTML =
-    "💰 Mauzo (Sales): <span style='color:#176b52;'>" + money(totalSales) + "</span> &nbsp;|&nbsp; " +
-    "📒 Madeni (Deni): <span style='color:#b45309;'>" + money(totalUnpaid) + "</span>";
+
+  if (rahisiLang === "en") {
+    box.innerHTML =
+      "💰 Total Sales: <span style='color:#176b52;'>" + money(totalSales) + "</span> &nbsp;|&nbsp; " +
+      "📒 Unpaid Debts: <span style='color:#b45309;'>" + money(totalUnpaid) + "</span>";
+  } else {
+    box.innerHTML =
+      "💰 Mauzo (Sales): <span style='color:#176b52;'>" + money(totalSales) + "</span> &nbsp;|&nbsp; " +
+      "📒 Madeni (Deni): <span style='color:#b45309;'>" + money(totalUnpaid) + "</span>";
+  }
 }
 
 function speakRahisiTotals() {
@@ -1649,15 +1672,21 @@ function speakRahisiTotals() {
     const rem = Number(d.amount || 0) - Number(d.paid || 0);
     return s + (rem > 0 ? rem : 0);
   }, 0);
-  const msg = "Habari. Jumla ya mauzo yako ni shilingi " + Math.round(totalSales) + ". Na madeni yote unayodai ni shilingi " + Math.round(totalUnpaid) + ".";
+
+  const msg = rahisiLang === "en"
+    ? "Hello. Your total sales are " + Math.round(totalSales) + " Kenyan shillings. And total unpaid customer debts are " + Math.round(totalUnpaid) + " shillings."
+    : "Habari. Jumla ya mauzo yako ni shilingi " + Math.round(totalSales) + ". Na madeni yote unayodai ni shilingi " + Math.round(totalUnpaid) + ".";
+
   notify(msg);
   if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(msg);
+    utter.lang = rahisiLang === "en" ? "en-KE" : "sw-KE";
     utter.rate = 0.95;
     window.speechSynthesis.speak(utter);
   }
 }
+  
 
 function openRahisiBox(mode) {
   const box = document.getElementById("rahisiActionBox");
