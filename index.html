@@ -1152,26 +1152,25 @@ function buildMpesaInstructions() {
 }
 
 
-function buildReminderMessage(customerName, item, remaining, forWhatsApp) {
-  const shopName = shopProfile?.shop_name || "our shop";
-  const balanceStr = money(remaining);
-  const mpesa = buildMpesaInstructions();
 
-  if (forWhatsApp) {
-    return `Habari ${customerName}, this is a friendly reminder from *${shopName}*.\n\n` +
-      `You took: *${item}*\n` +
-      `Remaining balance: *${balanceStr}*\n\n` +
-      `Please pay via M-Pesa:\n${mpesa}\n\n` +
-      `Asante! 🙏`;
+function buildReminderMessage(customerName, item, remaining, forWhatsapp) {
+  const shopName = (shopProfile && shopProfile.shop_name) ? shopProfile.shop_name : "our shop";
+  const amountStr = Number(remaining || 0).toFixed(2);
+  let mpesaLine = "";
+  if (shopProfile && shopProfile.payment_type && shopProfile.paybill_or_till) {
+    mpesaLine = "\n\n" + buildMpesaInstructions();
   }
 
-  return `Habari ${customerName}, reminder from ${shopName}.\n` +
-    `You took: ${item}\n` +
-    `Balance: ${balanceStr}\n` +
-    `Pay via M-Pesa:\n${mpesa}\n` +
-    `Asante!`;
+  return (
+    "Hello " + (customerName || "Customer") + " 😊,\n\n" +
+    "How are you doing? We hope you are well.\n\n" +
+    "This is a friendly reminder from " + shopName + " that you have an outstanding balance of KES " + amountStr + ".\n\n" +
+    "Kindly arrange to clear your balance at your earliest convenience.\n\n" +
+    "Thank you for your continued support and for doing business with us. We truly appreciate you! 🙏" +
+    mpesaLine
+  );
 }
-
+  
 function sendWhatsAppReminder(customerName, item, remaining, waNumber) {
   const message = buildReminderMessage(customerName, item, remaining, true);
   const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
@@ -1722,25 +1721,41 @@ function openRahisiBox(mode) {
       '<label style="font-size:14px;font-weight:700;">Kiasi cha deni (KSh):</label>' +
       '<input type="number" id="rahisiDebtAmount" placeholder="Mfano: 350" min="1" step="any" style="font-size:18px;padding:12px;margin:6px 0 14px;" />' +
       '<button type="button" class="btn" onclick="saveRahisiDebt()" style="width:100%;padding:14px;font-size:17px;font-weight:800;background:#d97706;">📒 HIFADHI DENI (SAVE)</button>';
-  } else if (mode === "pay") {
+    } else if (mode === "pay") {
     const unpaid = (typeof debts !== "undefined" ? debts : []).filter(d => (Number(d.amount || 0) - Number(d.paid || 0)) > 0);
     if (!unpaid.length) {
       box.innerHTML = '<div class="empty" style="font-size:16px;">🎉 Hongera! Hakuna mteja mwenye deni kwa sasa.</div>';
       return;
     }
     box.innerHTML =
-      '<h4 style="margin:0 0 10px;font-size:17px;color:#1d4ed8;">✅ Bonyeza Mteja Aliyelipa:</h4>' +
+      '<h4 style="margin:0 0 10px;font-size:17px;color:#1d4ed8;">✅ Bonyeza Mteja Aliyelipa au Tuma Reminder:</h4>' +
       unpaid.map(d => {
         const rem = Number(d.amount || 0) - Number(d.paid || 0);
+        const cust = (typeof customers !== "undefined" ? customers : []).find(c => String(c.id) === String(d.customer_id));
+        const rawPhone = d.phone || (cust ? cust.phone : "") || "";
+        const waNumber = typeof toWhatsAppNumber === "function" ? toWhatsAppNumber(rawPhone) : rawPhone.replace(/\D/g, "");
+        
+        const safeName = (d.customer_name || "Customer").replace(/'/g, "");
+        const safeItem = (d.item || "").replace(/'/g, "");
+
         return (
-          '<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:12px;border-radius:12px;margin-bottom:8px;border:1px solid #cbd5e1;">' +
-            '<div><strong style="font-size:16px;">' + escapeHTML(d.customer_name || "Mteja") + '</strong><br>' +
-            '<small style="color:#b45309;font-weight:700;">Deni: ' + money(rem) + " (" + escapeHTML(d.item || "") + ")</small></div>" +
-            '<button type="button" class="btn" onclick="payDebt(\'' + escapeHTML(d.id) + '\')" style="background:#1d4ed8;padding:10px 14px;font-size:15px;">+ Lipa</button>' +
+          '<div style="background:#fff;padding:12px;border-radius:12px;margin-bottom:10px;border:1px solid #cbd5e1;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+              '<div><strong style="font-size:16px;">' + escapeHTML(d.customer_name || "Mteja") + '</strong><br>' +
+              '<small style="color:#b45309;font-weight:700;">Deni: ' + money(rem) + " (" + escapeHTML(d.item || "") + ")</small></div>" +
+              '<button type="button" class="btn" onclick="payDebt(\'' + escapeHTML(d.id) + '\')" style="background:#1d4ed8;padding:10px 14px;font-size:14px;">+ Lipa</button>' +
+            "</div>" +
+            (waNumber
+              ? '<div style="display:flex;gap:8px;">' +
+                  '<button type="button" class="btn btn-small btn-whatsapp" style="flex:1;padding:9px;font-size:13px;" onclick="sendWhatsAppReminder(\'' + safeName + '\', \'' + safeItem + '\', ' + rem + ', \'' + escapeHTML(waNumber) + '\')">WhatsApp</button>' +
+                  '<button type="button" class="btn btn-small btn-sms" style="flex:1;padding:9px;font-size:13px;" onclick="sendSMSReminder(\'' + safeName + '\', \'' + safeItem + '\', ' + rem + ', \'' + escapeHTML(waNumber) + '\')">SMS</button>' +
+                "</div>"
+              : '<small style="color:#64748b;">No phone number saved for this customer</small>') +
           "</div>"
         );
       }).join("");
   }
+  
   box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
